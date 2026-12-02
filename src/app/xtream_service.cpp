@@ -20,7 +20,7 @@ namespace {
 
     // Classify the response without logging its body: IPTV panels can echo account data.
     const char *responseKind(const std::string &body) {
-        size_t i = body.find_first_not_of(" \\t\\r\\n");
+        size_t i = body.find_first_not_of(" \t\r\n");
         if (i == std::string::npos) return "empty";
         if (body[i] == '{' || body[i] == '[') return "json-like";
         if (body.compare(i, 5, "<html") == 0 || body.compare(i, 9, "<!DOCTYPE") == 0
