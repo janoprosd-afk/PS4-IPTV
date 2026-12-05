@@ -2010,7 +2010,7 @@ namespace {
                         app.playback().applyOptions({{"contrast", contrast[imageEnhancement]},
                                                      {"saturation", saturation[imageEnhancement]},
                                                      {"gamma", gamma[imageEnhancement]},
-                                                     {"hue", "0"},
+                                                     {"hue", "0"}, // i18n-exempt: mpv property value, not UI text
                                                      {"brightness", std::to_string(std::min(100, std::max(-100, brightness[imageEnhancement] + dim[sleepMode])))}}); // i18n-exempt: mpv property names, not UI text
                     }
                     break;
