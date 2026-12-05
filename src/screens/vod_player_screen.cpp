@@ -684,9 +684,9 @@ namespace {
             pb.stop();
             const bool wasShown = countdown.visible();
             logEndOfFile(wasShown);
-            // Wait for the real EOF event, never an estimated duration. Preserve auto-play between episodes;
-            // this mode remains active until the series has no next episode to start.
-            if (sleepTimerAtEnd && !(nextIdx >= 0 && autoPlay())) {
+            // "At end" means stop at the real end of the current movie/episode, never an estimated duration.
+            // Do not let auto-play start another episode after the user has selected the sleep timer.
+            if (sleepTimerAtEnd) {
                 sleepTimerAtEnd = false;
                 sleepTimerExpired = true;
                 blackScreenOn = true;
