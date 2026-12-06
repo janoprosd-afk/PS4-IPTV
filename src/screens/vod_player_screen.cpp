@@ -419,7 +419,8 @@ namespace {
             pb.applyOptions({{"contrast", filterContrast[safeImagePreset]},
                              {"saturation", filterSaturation[safeImagePreset]},
                              // i18n-exempt: mpv property name, not UI text
-                             {"gamma", filterGamma[safeImagePreset]}});
+                             {"gamma", filterGamma[safeImagePreset]},
+                             {"hue", "0"}});
             static const int sleepBrightness[] = {0, -10, -25, -40};
             int brightness = sleepBrightness[sleepMode];
             if (s.imageControlsCustomized) {
