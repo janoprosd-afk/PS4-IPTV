@@ -138,7 +138,7 @@ sed -i 's|#define HAVE_SYSCTL 1|//#define HAVE_SYSCTL 1|g' config.h
 # paths, so __FILE__ strings carry no host path either (checked below).
 sed -i "s|$TC/|toolchain/|g" config.h
 
-for want in CONFIG_HTTPS_PROTOCOL CONFIG_TLS_PROTOCOL CONFIG_CRYPTO_PROTOCOL CONFIG_MBEDTLS CONFIG_HTTP_PROTOCOL CONFIG_HLS_DEMUXER; do
+for want in CONFIG_HTTPS_PROTOCOL CONFIG_TLS_PROTOCOL CONFIG_CRYPTO_PROTOCOL CONFIG_MBEDTLS CONFIG_HTTP_PROTOCOL CONFIG_HLS_DEMUXER CONFIG_EQ_FILTER CONFIG_HUE_FILTER; do
     grep -q "^#define $want 1" config.h || { echo "configure did not enable $want" >&2; exit 1; }
 done
 
@@ -168,7 +168,7 @@ for component in avutil avcodec avformat swscale swresample avfilter; do
 done
 
 # Capture llvm-nm output to files to avoid the Windows LLVM broken-pipe failure.
-for spec in "avcodec:avcodec_alloc_context3" "avcodec:ff_amv_decoder" "avfilter:ff_vf_ass" "avfilter:ff_vf_scale"; do
+for spec in "avcodec:avcodec_alloc_context3" "avcodec:ff_amv_decoder" "avfilter:ff_vf_ass" "avfilter:ff_vf_scale" "avfilter:ff_vf_eq" "avfilter:ff_vf_hue"; do
     component="${spec%%:*}"
     symbol="${spec#*:}"
     "$NM" -g --defined-only "lib$component/lib$component.a" > "$SRC_ROOT/defined-symbols.txt"
