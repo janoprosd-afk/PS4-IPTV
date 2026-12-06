@@ -124,7 +124,7 @@ command -v nasm >/dev/null || { echo "nasm not found (toolchain/nasm/usr/bin or 
     --pkg-config="$SRC_ROOT/openorbis-pkg-config" \
     --disable-programs --disable-debug --disable-doc \
     --disable-avdevice --disable-hwaccels --disable-encoders --disable-muxers \
-    --enable-swscale --enable-swresample --enable-network --enable-filter=eq,hue \
+    --enable-swscale --enable-swresample --enable-network --enable-filter=eq --enable-filter=hue \
     --disable-protocols --enable-protocol=file,http,https,tls,crypto,ftp,tcp,udp,rtmp \
     --enable-zlib --enable-bzlib --enable-libass --enable-libfreetype --enable-libfribidi \
     --enable-version3 --enable-mbedtls \
