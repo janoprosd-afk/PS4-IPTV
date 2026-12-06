@@ -2,6 +2,7 @@
 #include <cctype>
 #include <cmath>
 #include <cstring>
+#include <cstdio>
 
 extern "C" {
 #include <libavformat/avio.h>
