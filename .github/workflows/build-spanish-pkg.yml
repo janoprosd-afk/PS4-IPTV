@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/es-latam
+      - fix/ps4-image-filters-vf
     paths:
       - 'src/**'
       - 'cmake/**'
@@ -47,7 +48,7 @@ jobs:
         shell: pwsh
         run: |
           $sourcePkg = 'build/ps4iptv-release/IV0001-IPTV00002_00-IPTV000020002000.pkg'
-          $targetPkg = 'build/ps4iptv-release/V7_Player_ES-LATAM_Filtros_PS4.pkg'
+          $targetPkg = 'build/ps4iptv-release/V7_Player_ES-LATAM_Filtros-FFmpeg_PS4.pkg'
           if (-not (Test-Path $sourcePkg)) {
             throw 'The expected V7 Player PKG was not produced.'
           }
@@ -61,12 +62,12 @@ jobs:
       - name: Publish direct PKG download (no ZIP)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.5.2-filtros-${{ github.run_number }}
-          name: V7 Player ES-LATAM — Filtros PS4 (prueba ${{ github.run_number }})
+          tag_name: v0.5.3-filtros-ffmpeg-${{ github.run_number }}
+          name: V7 Player ES-LATAM — Filtros FFmpeg PS4 (prueba ${{ github.run_number }})
           body: |
             Compilación de prueba para PS4.
-            Archivo instalable directo: V7_Player_ES-LATAM_Filtros_PS4.pkg
+            Archivo instalable directo: V7_Player_ES-LATAM_Filtros-FFmpeg_PS4.pkg
             Prueba en consola necesaria para confirmar el arreglo de los filtros de imagen.
           prerelease: true
-          files: build/ps4iptv-release/V7_Player_ES-LATAM_Filtros_PS4.pkg
+          files: build/ps4iptv-release/V7_Player_ES-LATAM_Filtros-FFmpeg_PS4.pkg
           fail_on_unmatched_files: true
