@@ -43,19 +43,25 @@ jobs:
         shell: pwsh
         run: ./scripts/build-ps4iptv.ps1 -BuildType Release -Clean
 
-      - name: Validate package exists
+      - name: Validate and rename package
         shell: pwsh
         run: |
-          $pkg = Get-ChildItem 'build/ps4iptv-release/IV0001-IPTV00002_00-IPTV000020002000.pkg' -ErrorAction SilentlyContinue
-          if (-not $pkg -or $pkg.Length -lt 1000000) {
-            throw 'The expected V7 Player PKG was not produced or is unexpectedly small.'
+          $sourcePkg = 'build/ps4iptv-release/IV0001-IPTV00002_00-IPTV000020002000.pkg'
+          $targetPkg = 'build/ps4iptv-release/V7_Player_ES-LATAM_Filtros_PS4.pkg'
+          if (-not (Test-Path $sourcePkg)) {
+            throw 'The expected V7 Player PKG was not produced.'
           }
-          Write-Host "PKG ready: $($pkg.FullName) ($($pkg.Length) bytes)"
+          $pkg = Get-Item $sourcePkg
+          if ($pkg.Length -lt 1000000) {
+            throw 'The expected V7 Player PKG is unexpectedly small.'
+          }
+          Copy-Item $sourcePkg $targetPkg -Force
+          Write-Host "Installable PKG named: $targetPkg ($($pkg.Length) bytes)"
 
       - name: Upload PS4 package
         uses: actions/upload-artifact@v4
         with:
-          name: v7-player-es-latam-0.5.2
-          path: build/ps4iptv-release/IV0001-IPTV00002_00-IPTV000020002000.pkg
+          name: V7-Player-ES-LATAM-Filtros-PS4
+          path: build/ps4iptv-release/V7_Player_ES-LATAM_Filtros_PS4.pkg
           if-no-files-found: error
           retention-days: 14
