@@ -90,11 +90,19 @@ AR_WRAPPER="$SRC_ROOT/llvm-ar-response-wrapper.sh"
 cat > "$AR_WRAPPER" <<'ARWRAPPER'
 #!/usr/bin/env bash
 set -euo pipefail
+# Keep the operation and archive path as normal arguments. LLVM's response-file
+# parser can misinterpret the archive path when the whole ar command is inside
+# the response file, especially for libavfilter's large object list.
+if (($# < 2)); then
+    echo "llvm-ar response wrapper: expected operation and archive" >&2
+    exit 2
+fi
+operation="$1"
+archive="$2"
+shift 2
 rsp="ar-args-${BASHPID}.rsp"
 trap 'rm -f "$rsp"' EXIT
-# LLVM response files parse backslashes as escapes in some contexts. FFmpeg's
-# object/archive paths contain no spaces in CI, so normalize Windows separators
-# and write one unquoted argument per line to preserve each path exactly.
+# Normalize Windows separators. The object paths in CI contain no spaces.
 for arg in "$@"; do
     if [[ "$arg" == *" "* ]]; then
         echo "llvm-ar response wrapper: argument contains spaces: $arg" >&2
@@ -102,7 +110,7 @@ for arg in "$@"; do
     fi
     printf '%s\n' "${arg//\\//}" >> "$rsp"
 done
-"$REAL_AR" "@$rsp"
+"$REAL_AR" "$operation" "$archive" "@$rsp"
 ARWRAPPER
 chmod +x "$AR_WRAPPER"
 export REAL_AR SRC_ROOT
