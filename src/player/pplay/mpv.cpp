@@ -33,7 +33,10 @@ static int set_option(mpv_handle *handle, const char *name, const char *value) {
 
 Mpv::Mpv(const std::string &configPath, bool initRender) {
 #ifdef __PS4__
-    ps4_mpv_use_precompiled_shaders = 1;
+    // Color adjustments can generate shader variants absent from PacBrew's small precompiled list.
+    // With the flag enabled, ra_gl skips ShaderSource for a missing binary and the video can go black.
+    // Let Piglet compile the source so image presets can change safely at runtime.
+    ps4_mpv_use_precompiled_shaders = 0;
     ps4_mpv_dump_shaders = 0;
 #endif
 
