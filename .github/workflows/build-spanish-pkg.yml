@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-pkg:
@@ -58,10 +58,15 @@ jobs:
           Copy-Item $sourcePkg $targetPkg -Force
           Write-Host "Installable PKG named: $targetPkg ($($pkg.Length) bytes)"
 
-      - name: Upload PS4 package
-        uses: actions/upload-artifact@v4
+      - name: Publish direct PKG download (no ZIP)
+        uses: softprops/action-gh-release@v2
         with:
-          name: V7-Player-ES-LATAM-Filtros-PS4
-          path: build/ps4iptv-release/V7_Player_ES-LATAM_Filtros_PS4.pkg
-          if-no-files-found: error
-          retention-days: 14
+          tag_name: v0.5.2-filtros-${{ github.run_number }}
+          name: V7 Player ES-LATAM — Filtros PS4 (prueba ${{ github.run_number }})
+          body: |
+            Compilación de prueba para PS4.
+            Archivo instalable directo: V7_Player_ES-LATAM_Filtros_PS4.pkg
+            Prueba en consola necesaria para confirmar el arreglo de los filtros de imagen.
+          prerelease: true
+          files: build/ps4iptv-release/V7_Player_ES-LATAM_Filtros_PS4.pkg
+          fail_on_unmatched_files: true
