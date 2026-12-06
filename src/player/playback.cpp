@@ -311,7 +311,25 @@ void Playback::applyOptions(const stability::Options &options) {
     if (!available()) {
         return;
     }
+    bool imageOptionsChanged = false;
     for (const auto &o: options) {
+        int *imageValue = nullptr;
+        if (o.first == "brightness") imageValue = &imageBrightness;
+        else if (o.first == "contrast") imageValue = &imageContrast;
+        else if (o.first == "saturation") imageValue = &imageSaturation;
+        else if (o.first == "gamma") imageValue = &imageGamma;
+        else if (o.first == "hue") imageValue = &imageHue;
+
+        if (imageValue) {
+            try {
+                *imageValue = std::min(100, std::max(-100, std::stoi(o.second)));
+                imageOptionsChanged = true;
+            } catch (...) {
+                LOG_E("player", "invalid image adjustment %s=%s", o.first.c_str(), o.second.c_str());
+            }
+            continue;
+        }
+
         int res = mpv_set_property_string(mpv->getHandle(), o.first.c_str(), o.second.c_str());
         if (res < 0) {
             LOG_E("player", "option %s=%s rejected: %d (%s)", o.first.c_str(), o.second.c_str(), res,
@@ -319,6 +337,47 @@ void Playback::applyOptions(const stability::Options &options) {
         } else {
             LOG_V("player", "option %s=%s", o.first.c_str(), o.second.c_str());
         }
+    }
+    if (imageOptionsChanged) {
+        applyImageFilter();
+    }
+}
+
+void Playback::applyImageFilter() {
+    if (!available()) {
+        return;
+    }
+
+    // mpv's controls use -100..100 with 0 neutral. FFmpeg eq uses brightness -1..1,
+    // contrast/saturation/gamma centered on 1, and hue in degrees.
+    const double brightness = imageBrightness / 100.0;
+    const double contrast = std::max(0.01, 1.0 + imageContrast / 100.0);
+    const double saturation = std::max(0.0, 1.0 + imageSaturation / 100.0);
+    const double gamma = std::max(0.1, std::min(10.0, 1.0 + imageGamma / 100.0));
+    const double hue = imageHue * 1.8;
+
+    const bool neutral = imageBrightness == 0 && imageContrast == 0 && imageSaturation == 0
+                         && imageGamma == 0 && imageHue == 0;
+    if (neutral) {
+        const char *remove[] = {"vf", "remove", "@v7_image_adjust", nullptr};
+        int res = mpv_command(mpv->getHandle(), remove);
+        if (res < 0) {
+            LOG_V("player", "image filter already absent or removal rejected: %d (%s)", res, mpv_error_string(res));
+        }
+        return;
+    }
+
+    char graph[256];
+    snprintf(graph, sizeof(graph),
+             "@v7_image_adjust:lavfi=[eq=brightness=%.3f:contrast=%.3f:saturation=%.3f:gamma=%.3f,hue=h=%.1f]",
+             brightness, contrast, saturation, gamma, hue);
+    const char *add[] = {"vf", "add", graph, nullptr};
+    int res = mpv_command(mpv->getHandle(), add);
+    if (res < 0) {
+        LOG_E("player", "FFmpeg image filter rejected (%d: %s)", res, mpv_error_string(res));
+    } else {
+        LOG_I("player", "FFmpeg image filter updated: brightness %.3f contrast %.3f saturation %.3f gamma %.3f hue %.1f",
+              brightness, contrast, saturation, gamma, hue);
     }
 }
 
