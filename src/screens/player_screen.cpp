@@ -721,10 +721,11 @@ namespace {
             static const char *filterContrast[] = {"0", "4", "8", "3", "7", "2", "2", "5", "8"};
             static const char *filterSaturation[] = {"0", "4", "10", "-3", "12", "3", "-2", "7", "10"};
             static const char *filterGamma[] = {"0", "0", "0", "2", "0", "1", "2", "0", "-1"};
-            pb.applyOptions({{"contrast", filterContrast[imageEnhancement]},
-                             {"saturation", filterSaturation[imageEnhancement]},
+            const int safeImagePreset = std::min(std::max(imageEnhancement, 0), 8);
+            pb.applyOptions({{"contrast", filterContrast[safeImagePreset]},
+                             {"saturation", filterSaturation[safeImagePreset]},
                              // i18n-exempt: mpv property name, not UI text
-                             {"gamma", filterGamma[imageEnhancement]}});
+                             {"gamma", filterGamma[safeImagePreset]}});
             static const int sleepBrightness[] = {0, -10, -25, -40};
             int brightness = sleepBrightness[sleepMode];
             if (app.settings().get().imageControlsCustomized) {
@@ -735,9 +736,9 @@ namespace {
                                  {"gamma", std::to_string((image.imageGamma - 50) * 2)},
                                  {"hue", std::to_string((image.imageHue - 50) * 2)}}); // i18n-exempt: mpv property name, not UI text
             } else {
-                pb.applyOptions({{"contrast", filterContrast[imageEnhancement]},
-                                 {"saturation", filterSaturation[imageEnhancement]},
-                                 {"gamma", filterGamma[imageEnhancement]}});
+                pb.applyOptions({{"contrast", filterContrast[safeImagePreset]},
+                                 {"saturation", filterSaturation[safeImagePreset]},
+                                 {"gamma", filterGamma[safeImagePreset]}});
             }
             pb.applyOptions({{"brightness", std::to_string(brightness)}}); // i18n-exempt: mpv property name, not UI text
             const LiveChannel &c = channel(index);
