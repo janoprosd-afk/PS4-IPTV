@@ -7,7 +7,7 @@
 #   --enable-protocol=...,https,tls   HTTPS and the TLS layer under it (HLS segments, redirects and keys reuse them)
 #   --enable-mbedtls                  TLS backend: the Mbed TLS 2.16.6 already linked for libcurl (same library,
 #                                     same CA bundle, same platform entropy path that libcurl uses on the console)
-#   --enable-version3                 required by FFmpeg for mbedTLS (Apache-2.0); V7 Player is GPL-3.0-or-later
+#   --enable-gpl --enable-version3     required for FFmpeg eq filter (GPL) and mbedTLS (Apache-2.0); V7 Player is GPL-3.0-or-later
 #
 # Every other option (codecs, demuxers, protocols, filters) is unchanged, and it is the same FFmpeg version, so the
 # prebuilt libmpv 0.34.1 links against the result without being rebuilt: its stream_lavf/demux_lavf already pass
@@ -32,7 +32,7 @@ ARCHIVE_SHA256="51e919f7d205062c0fd4fae6243a84850391115104ccf1efc451733bc0ac7298
 SRC_ROOT="$TC/src/ffmpeg-tls"
 PREFIX="$TC/ffmpeg-5.0-tls"
 STAMP="$PREFIX/.build-ok"
-RECIPE_ID="pacbrew-ffmpeg-5.0-5+tls-mbedtls-1"
+RECIPE_ID="pacbrew-ffmpeg-5.0-5+tls-mbedtls-gpl-filters-2"
 
 if [[ "${1:-}" != "--force" && -f "$STAMP" && "$(cat "$STAMP")" == "$RECIPE_ID" ]]; then
     echo "FFmpeg TLS build up to date: $PREFIX"
@@ -127,7 +127,7 @@ command -v nasm >/dev/null || { echo "nasm not found (toolchain/nasm/usr/bin or 
     --enable-swscale --enable-swresample --enable-network --enable-filters --enable-filter=eq --enable-filter=hue \
     --disable-protocols --enable-protocol=file,http,https,tls,crypto,ftp,tcp,udp,rtmp \
     --enable-zlib --enable-bzlib --enable-libass --enable-libfreetype --enable-libfribidi \
-    --enable-version3 --enable-mbedtls \
+    --enable-gpl --enable-version3 --enable-mbedtls \
     --cc="$CC" --cxx="$CXX" --nm="$NM" --strip="$STRIP" --ar="$AR" --ranlib="$RANLIB" \
     > "$SRC_ROOT/configure.log" 2>&1 || { tail -40 "$SRC_ROOT/configure.log"; tail -60 ffbuild/config.log; exit 1; }
 
