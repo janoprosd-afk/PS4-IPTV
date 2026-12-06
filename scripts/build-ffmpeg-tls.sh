@@ -138,8 +138,15 @@ sed -i 's|#define HAVE_SYSCTL 1|//#define HAVE_SYSCTL 1|g' config.h
 # paths, so __FILE__ strings carry no host path either (checked below).
 sed -i "s|$TC/|toolchain/|g" config.h
 
+# FFmpeg splits component switches into config_components.h; platform capabilities remain in config.h.
+# Check both generated headers so filters/protocols are not rejected just because they live in the component header.
 for want in CONFIG_HTTPS_PROTOCOL CONFIG_TLS_PROTOCOL CONFIG_CRYPTO_PROTOCOL CONFIG_MBEDTLS CONFIG_HTTP_PROTOCOL CONFIG_HLS_DEMUXER CONFIG_EQ_FILTER CONFIG_HUE_FILTER; do
-    grep -q "^#define $want 1" config.h || { echo "configure did not enable $want" >&2; exit 1; }
+    if ! grep -q "^#define $want 1" config.h config_components.h 2>/dev/null; then
+        echo "configure did not enable $want in config.h/config_components.h" >&2
+        echo "Relevant generated definitions:" >&2
+        grep -E "^#define $want " config.h config_components.h 2>/dev/null >&2 || true
+        exit 1
+    fi
 done
 
 make --quiet -j 4 > "$SRC_ROOT/make.log" 2>&1 || { echo "FFmpeg build failed; inspecting QP filter objects:" >&2; ls -la libavfilter/vf_qp* >&2 || true; tail -100 "$SRC_ROOT/make.log"; exit 1; }
