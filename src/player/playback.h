@@ -245,6 +245,14 @@ private:
 
     void readTracks();
 
+    // Applies image controls through FFmpeg's video filters without touching geometry or other filters.
+    void applyImageFilter();
+    int imageBrightness = 0;
+    int imageContrast = 0;
+    int imageSaturation = 0;
+    int imageGamma = 0;
+    int imageHue = 0;
+
     void markSelected(tracks::Kind kind, int id);
 };
 
