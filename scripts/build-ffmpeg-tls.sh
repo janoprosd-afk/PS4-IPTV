@@ -139,8 +139,10 @@ sed -i 's|#define HAVE_SYSCTL 1|//#define HAVE_SYSCTL 1|g' config.h
 sed -i "s|$TC/|toolchain/|g" config.h
 
 # FFmpeg splits component switches into config_components.h; platform capabilities remain in config.h.
-# Check both generated headers so filters/protocols are not rejected just because they live in the component header.
-for want in CONFIG_HTTPS_PROTOCOL CONFIG_TLS_PROTOCOL CONFIG_CRYPTO_PROTOCOL CONFIG_MBEDTLS CONFIG_HTTP_PROTOCOL CONFIG_HLS_DEMUXER CONFIG_EQ_FILTER CONFIG_HUE_FILTER; do
+# Validate generated configuration macros for protocols/demuxers here. FFmpeg 5.0 does not
+# consistently expose filter component macros in these generated headers on all builds;
+# eq/hue are validated after compilation by checking their actual symbols in libavfilter.a.
+for want in CONFIG_HTTPS_PROTOCOL CONFIG_TLS_PROTOCOL CONFIG_CRYPTO_PROTOCOL CONFIG_MBEDTLS CONFIG_HTTP_PROTOCOL CONFIG_HLS_DEMUXER; do
     if ! grep -q "^#define $want 1" config.h config_components.h 2>/dev/null; then
         echo "configure did not enable $want in config.h/config_components.h" >&2
         echo "Relevant generated definitions:" >&2
