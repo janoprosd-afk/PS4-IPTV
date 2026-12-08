@@ -484,11 +484,15 @@ namespace {
         }
 
         void openImageEnhancementChoice() {
-            std::vector<std::string> names;
-            for (int i = 0; i <= 9; ++i) names.push_back(tr(imageEnhancementNameKey(i)));
-            app.push(screens::makeChoicePicker(app, tr("player.image_enhancement"), names, imageEnhancement, [this](int picked) {
+            // Keep only the four requested presets in the menu. Map to the
+            // existing internal indices so their established tuning is preserved.
+            static const int visiblePresets[] = {1, 2, 3, 8};
+            std::vector<std::string> names = {tr(imageEnhancementNameKey(1)), tr(imageEnhancementNameKey(2)),
+                                              tr(imageEnhancementNameKey(3)), tr(imageEnhancementNameKey(8))};
+            const int currentPreset = imageEnhancement == 2 ? 1 : imageEnhancement == 3 ? 2 : imageEnhancement == 8 ? 3 : 0;
+            app.push(screens::makeChoicePicker(app, tr("player.image_enhancement"), names, currentPreset, [this](int picked) {
                 if (picked >= 0) {
-                    imageEnhancement = std::min(std::max(picked, 0), 9);
+                    imageEnhancement = visiblePresets[std::min(std::max(picked, 0), 3)];
                     Settings &imageSettings = app.settings().get();
                     imageSettings.imageControlsCustomized = imageEnhancement == 9;
                     if (imageEnhancement == 9) storeActiveImageProfile(imageSettings);
