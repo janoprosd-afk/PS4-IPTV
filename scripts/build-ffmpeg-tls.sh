@@ -100,17 +100,34 @@ fi
 operation="$1"
 archive="$2"
 shift 2
-rsp="ar-args-${BASHPID}.rsp"
-trap 'rm -f "$rsp"' EXIT
-# Normalize Windows separators. The object paths in CI contain no spaces.
+# Avoid LLVM 12's response-file parsing bug on Windows. Feed object files in small
+# batches instead; this stays below Windows command-line limits and avoids @file parsing.
+chunk_size=80
+chunk=()
+first=1
+run_chunk() {
+    (("${#chunk[@]}" > 0)) || return 0
+    if (( first )); then
+        "$REAL_AR" "$operation" "$archive" "${chunk[@]}"
+        first=0
+    else
+        # q appends members (preserving duplicate basenames); r replaces/adds members.
+        case "$operation" in
+            *q*) "$REAL_AR" qD "$archive" "${chunk[@]}" ;;
+            *)   "$REAL_AR" rD "$archive" "${chunk[@]}" ;;
+        esac
+    fi
+    chunk=()
+}
 for arg in "$@"; do
     if [[ "$arg" == *" "* ]]; then
         echo "llvm-ar response wrapper: argument contains spaces: $arg" >&2
         exit 2
     fi
-    printf '%s\n' "${arg//\\//}" >> "$rsp"
+    chunk+=("${arg//\\\\//}")
+    if (("${#chunk[@]}" >= chunk_size)); then run_chunk; fi
 done
-"$REAL_AR" --rsp-quoting=posix "$operation" "$archive" "@$PWD/$rsp"
+run_chunk
 ARWRAPPER
 chmod +x "$AR_WRAPPER"
 export REAL_AR SRC_ROOT
