@@ -110,7 +110,7 @@ for arg in "$@"; do
     fi
     printf '%s\n' "${arg//\\//}" >> "$rsp"
 done
-"$REAL_AR" "$operation" "$archive" "@$rsp"
+"$REAL_AR" --rsp-quoting=posix "$operation" "$archive" "@$PWD/$rsp"
 ARWRAPPER
 chmod +x "$AR_WRAPPER"
 export REAL_AR SRC_ROOT
