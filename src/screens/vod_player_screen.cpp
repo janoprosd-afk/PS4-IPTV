@@ -1915,9 +1915,9 @@ namespace {
                     break;
                 case Row::ImageEnhancement:
                     title = tr("player.image_enhancement");
-                    names.clear();
-                    for (int i = 0; i <= 9; ++i) names.push_back(tr(imageEnhancementNameKey(i)));
-                    current = imageEnhancement;
+                    names = {tr(imageEnhancementNameKey(1)), tr(imageEnhancementNameKey(2)),
+                             tr(imageEnhancementNameKey(3)), tr(imageEnhancementNameKey(8))};
+                    current = imageEnhancement == 2 ? 1 : imageEnhancement == 3 ? 2 : imageEnhancement == 8 ? 3 : 0;
                     break;
                 case Row::SleepMode:
                     title = tr("player.sleep_mode");
@@ -1986,8 +1986,9 @@ namespace {
                     sleepDeadline = sleepTimerMinutes == 0 ? 0 : app.now() + sleepTimerMinutes * 60.0;
                     break;
                 }
-                case Row::ImageEnhancement:
-                    imageEnhancement = std::min(std::max(c, 0), 9);
+                case Row::ImageEnhancement: {
+                    static const int visiblePresets[] = {1, 2, 3, 8};
+                    imageEnhancement = visiblePresets[std::min(std::max(c, 0), 3)];
                     s.imageControlsCustomized = imageEnhancement == 9;
                     if (imageEnhancement == 9) storeActiveImageProfile(s);
                     {
@@ -2016,6 +2017,7 @@ namespace {
                                                      {"brightness", std::to_string(std::min(100, std::max(-100, brightness[imageEnhancement] + dim[sleepMode])))}}); // i18n-exempt: mpv property names, not UI text
                     }
                     break;
+                }
                 case Row::SleepMode: {
                     sleepMode = std::min(std::max(c, 0), 3);
                     static const int brightness[] = {0, -10, -25, -40};
