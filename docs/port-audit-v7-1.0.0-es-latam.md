@@ -21,8 +21,8 @@ The ES-LATAM branch already has pPlay/mpv playback, track selection, subtitle fo
 
 1. **Stream suitability** — scoring/classification and HLS facts are present; Stremio candidates now rank by PS4 fit. Still needed: expose a stream list and an explicit best-4K alternative in the UI, plus connect HLS variant facts to the existing selector.
 2. **Subtitle styling** — the 10-field style editor and presets are connected to VOD playback and persisted with migration. Remaining text/layer rendering features are separate work.
-3. **Audio processing** — surround downmix limiter plus optional dialogue enhancement/night mode are connected to VOD track selection. Verify filter availability on the exact PS4 FFmpeg build and test on console.
-4. **Safe diagnostics export** — still to port; redact passwords, tokens, hostnames and private addresses before any export.
+3. **Audio processing** — surround downmix limiter plus optional dialogue enhancement/night mode are connected to VOD track selection. The decoder's reported channel count is also handled when track metadata lacks it. Verify filters on the PS4 FFmpeg build and test on console.
+4. **Safe diagnostics export** — a safe local text export is now available in Settings > Diagnostics. It masks URLs, hostnames, IP addresses and registered credentials; it writes `/data/PS4IPTV/diagnostics-export.txt` for retrieval over FTP. This is not yet the upstream ZIP export.
 5. **HDR10/HLG-to-SDR and GPU scaling** — port only with the matching shader/compiler and GPU dependencies; default off on unvalidated PS4 Pro paths.
 6. **Hardware H.264 decoding** — last, because the reference uses a sizeable PS4-specific broker/backend/ABI and validated paths. Require fallback to software decode and runtime validation on console.
 
@@ -40,5 +40,6 @@ Implementation started on this branch:
 - Ported: `stream_quality.*`, `stream_facts.*`, `audio_fx.*`, `subtitle_style.*`.
 - Integrated: Stremio stream auto-ranking for PS4 suitability; full subtitle style settings/presets and legacy migration; audio downmix limiter and optional dialogue/night processing for VOD.
 - Added host tests for stream quality, HLS facts, subtitle style and audio filter plans; GitHub Actions host validation is running.
-- Not yet ported/integrated: full source chooser with explicit best-4K option, safe diagnostic export, HDR/HLG tone mapping, GPU 4K scaling and hardware H.264 decoding.
+- Not yet ported/integrated: full source chooser with explicit best-4K option, HDR/HLG tone mapping, GPU 4K scaling and hardware H.264 decoding.
+- Host validation initially reported a missing-translation-table failure for the newly added keys; Turkish translations have now been added and the latest validation run is pending.
 - No PS4 PKG has been built or tested on a PS4 Pro yet.
