@@ -45,6 +45,24 @@ namespace diagexport {
             return digit && dots == 3;
         }
 
+        bool ipv6AddressToken(const std::string &token) {
+            // IPv6 literals are not covered by the IPv4 dotted-quad check. Accept only hex/colon/dot
+            // characters and require either compression (::) or at least four colons; this avoids
+            // treating ordinary HH:MM:SS timestamps as addresses.
+            int colons = 0;
+            bool hexDigit = false;
+            for (unsigned char c: token) {
+                if (c == ':') { ++colons; continue; }
+                if (c == '.') continue; // IPv4-mapped IPv6
+                if ((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')) {
+                    hexDigit = true;
+                    continue;
+                }
+                return false;
+            }
+            return hexDigit && (token.find("::") != std::string::npos || colons >= 4);
+        }
+
         bool hostToken(const std::string &token) {
             if (token.empty() || token.find('/') != std::string::npos || token.find('\\') != std::string::npos ||
                 token.find('.') == std::string::npos) return false;
@@ -94,7 +112,7 @@ namespace diagexport {
             // Defence in depth: redact the whole token even if the credential redactor changed the URL's scheme.
             if (token.find("://") != std::string::npos || token.find("www.") == 0 ||
                 (token.find('/') != std::string::npos && token.find('.') != std::string::npos)) out += "[URL]";
-            else if (addressToken(token)) out += "[address]";
+            else if (addressToken(token) || ipv6AddressToken(token)) out += "[address]";
             else if (hostToken(token)) out += "[host]";
             else out += token;
             i = end;
