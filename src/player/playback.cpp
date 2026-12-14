@@ -185,6 +185,9 @@ void Playback::resetForOpen(const std::string &format) {
     endSessionDiagnostics();   // the previous file's (nothing is written when it rendered nothing)
     session.active = true;
     si = StreamInfo();
+    audioFxChannels = -1;
+    audioFxAppliedDialogue = false;
+    audioFxAppliedNight = false;
     si.format = format;
     err = PlaybackError::None;
     errMsg.clear();
@@ -408,6 +411,10 @@ void Playback::applyAudioFxForSelectedTrack() {
     }
     const tracks::Track *audio = tracks::selected(trackItems, tracks::Kind::Audio);
     const int channels = audio != nullptr && audio->channels > 0 ? audio->channels : si.channels;
+    if (channels == audioFxChannels && audioFx.dialogue == audioFxAppliedDialogue
+        && audioFx.night == audioFxAppliedNight) {
+        return;
+    }
     const audiofx::Plan plan = audiofx::plan(channels, audioFx);
     const char *filter = plan.af.empty() ? "" : plan.af.c_str();
     const int res = mpv_set_property_string(mpv->getHandle(), "af", filter);
@@ -416,6 +423,9 @@ void Playback::applyAudioFxForSelectedTrack() {
               mpv_error_string(res));
         return;
     }
+    audioFxChannels = channels;
+    audioFxAppliedDialogue = audioFx.dialogue;
+    audioFxAppliedNight = audioFx.night;
     if (plan.active()) {
         LOG_I("player", "audio processing active: source channels %d, dialogue %s, night %s", channels,
               audioFx.dialogue ? "on" : "off", audioFx.night ? "on" : "off");
@@ -738,6 +748,10 @@ void Playback::onProperty(const mpv_event_property *prop) {
     } else if (name == "audio-params" && n) {
         si.sampleRate = (int) mapInt(n, "samplerate");
         si.channels = (int) mapInt(n, "channel-count");
+        const tracks::Track *audio = tracks::selected(trackItems, tracks::Kind::Audio);
+        if (si.channels > 0 && (audio == nullptr || audio->channels <= 0) && si.channels != audioFxChannels) {
+            applyAudioFxForSelectedTrack();
+        }
     } else if (name == "current-ao") {
         si.audioOutput = str();
     } else if (name == "paused-for-cache") {
