@@ -1002,6 +1002,22 @@ namespace {
                 };
                 items.push_back(style);
             }
+
+            SettingItem dialogue;
+            dialogue.kind = Kind::Toggle;
+            dialogue.caption = tr("audio.dialogue_enhancement");
+            dialogue.toggle = [&s] { return s.audioDialogueEnhancement; };
+            dialogue.setToggle = [this, &s](bool on) { s.audioDialogueEnhancement = on; save(); };
+            dialogue.describe = [] { return tr("audio.dialogue_enhancement.desc"); };
+            items.push_back(dialogue);
+
+            SettingItem night;
+            night.kind = Kind::Toggle;
+            night.caption = tr("audio.night_mode");
+            night.toggle = [&s] { return s.audioNightMode; };
+            night.setToggle = [this, &s](bool on) { s.audioNightMode = on; save(); };
+            night.describe = [] { return tr("audio.night_mode.desc"); };
+            items.push_back(night);
         }
 
         // ------------------------------------------------------------------ Video (defaults; the Options panel changes only the current playback)
