@@ -91,7 +91,9 @@ namespace diagexport {
             size_t end = i;
             while (end < text.size() && !tokenEnd(text[end])) ++end;
             const std::string token = text.substr(i, end - i);
-            if (addressToken(token)) out += "[address]";
+            // Defence in depth: redact the whole token even if the credential redactor changed the URL's scheme.
+            if (token.find("://") != std::string::npos || token.find("www.") == 0) out += "[URL]";
+            else if (addressToken(token)) out += "[address]";
             else if (hostToken(token)) out += "[host]";
             else out += token;
             i = end;
