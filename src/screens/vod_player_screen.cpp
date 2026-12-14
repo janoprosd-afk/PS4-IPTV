@@ -408,7 +408,7 @@ namespace {
             Playback &pb = app.playback();
             const Settings &s = app.settings().get();
             pb.applyOptions(stability::mpvOptions(preset));
-            pb.applyOptions(tracks::appearanceOptions(s.subtitleSize, s.subtitlePosition, s.subtitleShadow));
+            pb.applyOptions(substyle::mpvOptions(s.subtitleStyle));
             // precise absolute seeks for the resume start (mpv 0.34.1 default, set explicitly against configs)
             pb.applyOptions({{"hr-seek", "default"}});
             pb.applyOptions(display::mpvOptions(geometry, (int) theme::SCREEN_W, (int) theme::SCREEN_H));
@@ -2056,8 +2056,8 @@ namespace {
                 }
                 case Row::SubtitleSize: {
                     s.subtitleSize = std::min(2, std::max(0, c));
-                    app.playback().applyOptions(tracks::appearanceOptions(s.subtitleSize, s.subtitlePosition,
-                                                                          s.subtitleShadow));
+                    s.subtitleStyle[substyle::Size] = s.subtitleSize + 1;
+                    app.playback().applyOptions(substyle::mpvOptions(s.subtitleStyle));
                     std::string err;
                     if (!app.settings().save(&err)) {
                         LOG_E("settings", "save failed: %s", err.c_str());
@@ -2156,14 +2156,17 @@ namespace {
                     break;
                 case Row::SubtitleSize:
                     s.subtitleSize = std::min(2, std::max(0, s.subtitleSize + delta));
+                    s.subtitleStyle[substyle::Size] = s.subtitleSize + 1;
                     appearance = true;
                     break;
                 case Row::SubtitlePosition:
                     s.subtitlePosition = s.subtitlePosition == 1 ? 0 : 1;
+                    s.subtitleStyle[substyle::Position] = s.subtitlePosition == 1 ? 2 : 0;
                     appearance = true;
                     break;
                 case Row::SubtitleShadow:
                     s.subtitleShadow = !s.subtitleShadow;
+                    s.subtitleStyle[substyle::Shadow] = s.subtitleShadow ? 1 : 0;
                     appearance = true;
                     break;
                 case Row::TechInfo:
@@ -2203,7 +2206,7 @@ namespace {
                     return;
             }
             if (appearance) {
-                pb.applyOptions(tracks::appearanceOptions(s.subtitleSize, s.subtitlePosition, s.subtitleShadow));
+                pb.applyOptions(substyle::mpvOptions(s.subtitleStyle));
                 std::string err;
                 if (!app.settings().save(&err)) {
                     LOG_E("settings", "save failed: %s", err.c_str());
