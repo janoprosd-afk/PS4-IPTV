@@ -61,6 +61,8 @@ struct Settings {
     int subtitleSize = 1;                         // 0 small, 1 medium, 2 large
     int subtitlePosition = 0;                     // 0 bottom, 1 raised
     bool subtitleShadow = false;
+    bool audioDialogueEnhancement = false;
+    bool audioNightMode = false;
     // V7 1.0.0 full subtitle style. Legacy size/position/shadow remain for settings files and older controls.
     substyle::Style subtitleStyle = substyle::defaults();
     // video geometry defaults (the Options panel changes only the current playback). Position is never a
