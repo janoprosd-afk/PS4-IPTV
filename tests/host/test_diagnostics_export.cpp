@@ -18,3 +18,12 @@ TEST(diagnostics_export_masks_urls_hosts_and_addresses) {
     CHECK(safe.find("[address]") != std::string::npos);
     CHECK(safe.find("[host]") != std::string::npos);
 }
+
+TEST(diagnostics_export_masks_ipv6_but_keeps_clock_times) {
+    const std::string safe = diagexport::sanitizeForExport(
+        "peer [2001:db8::1] connected at 12:30:40; gateway fe80::a00:27ff:fe4e:66a1");
+    CHECK(safe.find("2001:db8::1") == std::string::npos);
+    CHECK(safe.find("fe80::a00:27ff:fe4e:66a1") == std::string::npos);
+    CHECK(safe.find("[address]") != std::string::npos);
+    CHECK(safe.find("12:30:40") != std::string::npos);
+}
