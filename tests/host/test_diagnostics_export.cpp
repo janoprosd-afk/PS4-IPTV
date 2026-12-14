@@ -1,0 +1,19 @@
+// Defence-in-depth diagnostics export sanitization.
+#include <string>
+
+#include "check.h"
+#include "../../src/app/diagnostics_export.h"
+
+TEST(diagnostics_export_masks_urls_hosts_and_addresses) {
+    const std::string safe = diagexport::sanitizeForExport(
+        "Opening https://user:pass@example.com/live/123?token=secret 192.168.1.42 example.net");
+    CHECK(safe.find("https://") == std::string::npos);
+    CHECK(safe.find("user:pass") == std::string::npos);
+    CHECK(safe.find("secret") == std::string::npos);
+    CHECK(safe.find("example.com") == std::string::npos);
+    CHECK(safe.find("192.168.1.42") == std::string::npos);
+    CHECK(safe.find("example.net") == std::string::npos);
+    CHECK(safe.find("[URL]") != std::string::npos);
+    CHECK(safe.find("[address]") != std::string::npos);
+    CHECK(safe.find("[host]") != std::string::npos);
+}
