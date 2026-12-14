@@ -1239,6 +1239,14 @@ namespace i18n {
             {"subtitle.shadow.strong", "Strong"},
             {"subtitle.position.low", "Slightly raised"},
             {"subtitle.position.high", "High"},
+            // V7 1.0.0 subtitle style presets
+            {"subtitle.preset", "Preset"},
+            {"subtitle.preset.default", "Default"},
+            {"subtitle.preset.boxed", "Boxed"},
+            {"subtitle.preset.yellow", "High contrast"},
+            {"subtitle.preset.large", "Large text"},
+            {"subtitle.preset.cinema", "Cinema"},
+            {"subtitle.preset.custom", "Custom"},
     };
 
     extern const size_t STRINGS_EN_COUNT = sizeof(STRINGS_EN) / sizeof(STRINGS_EN[0]);
