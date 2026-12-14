@@ -1252,6 +1252,11 @@ namespace i18n {
             {"audio.dialogue_enhancement.desc", "Makes dialogue clearer while reducing some ambience. Applied to the next movie or episode."},
             {"audio.night_mode", "Night mode"},
             {"audio.night_mode.desc", "Reduces loud peaks and raises quieter passages to make late-night listening easier."},
+            // Safe diagnostics export
+            {"diagnostics.export", "Export safe diagnostics"},
+            {"diagnostics.export.desc", "Writes recent app log lines to diagnostics-export.txt. URLs, hostnames, IP addresses and registered credentials are masked. Retrieve the file from the app data folder by FTP."},
+            {"diagnostics.exported", "Diagnostics saved to {0}"},
+            {"diagnostics.export_failed", "Could not write the diagnostics file."},
     };
 
     extern const size_t STRINGS_EN_COUNT = sizeof(STRINGS_EN) / sizeof(STRINGS_EN[0]);
