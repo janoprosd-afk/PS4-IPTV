@@ -72,14 +72,16 @@ set(CMAKE_ASM_COMPILER_TARGET x86_64-pc-freebsd12-elf)
 # CMake uses `-Xlinker` for passing llvm linker flags
 # added via `add_link_options(... "LINKER:...")`.
 # Force the correct linker flag generation:
+# Watch the linker flag inputs, not the wrapper-flag outputs. Watching an output
+# that the callback itself sets recurses in CMake 3.31 during subproject configure.
 macro(reset_linker_wrapper_flag)
     set(CMAKE_ASM_LINKER_WRAPPER_FLAG "")
     set(CMAKE_C_LINKER_WRAPPER_FLAG "")
     set(CMAKE_CXX_LINKER_WRAPPER_FLAG "")
 endmacro()
 variable_watch(CMAKE_ASM_LINKER_FLAG reset_linker_wrapper_flag)
-variable_watch(CMAKE_C_LINKER_WRAPPER_FLAG reset_linker_wrapper_flag)
-variable_watch(CMAKE_CXX_LINKER_WRAPPER_FLAG reset_linker_wrapper_flag)
+variable_watch(CMAKE_C_LINKER_FLAG reset_linker_wrapper_flag)
+variable_watch(CMAKE_CXX_LINKER_FLAG reset_linker_wrapper_flag)
 
 set(CMAKE_LIBRARY_ARCHITECTURE x86_64 CACHE INTERNAL "abi")
 
