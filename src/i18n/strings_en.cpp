@@ -1257,6 +1257,7 @@ namespace i18n {
             {"diagnostics.export.desc", "Writes recent app log lines to diagnostics-export.txt. URLs, hostnames, IP addresses and registered credentials are masked. Retrieve the file from the app data folder by FTP."},
             {"diagnostics.exported", "Diagnostics saved to {0}"},
             {"diagnostics.export_failed", "Could not write the diagnostics file."},
+            {"stremio.choose_stream", "Choose video source"},
             {"stremio.recommendations", "Best for PS4: {0} · 4K alternative: {1}"},
             {"stremio.no_4k", "no advertised 4K variant"},
     };
