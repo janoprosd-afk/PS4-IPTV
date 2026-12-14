@@ -1,6 +1,7 @@
 #include <unordered_set>
 
 #include "stremio_service.h"
+#include "../iptv/stream_quality.h"
 #include "../i18n/i18n.h"
 #include "../iptv/m3u.h"
 #include "../iptv/mediabrowser.h"
@@ -329,7 +330,7 @@ CancelToken StremioService::resolve(const Profile &profile, bool episode, const 
                                     sources::LinkCallback callback) {
     auto out = std::make_shared<sources::LinkOutcome>();
     std::shared_ptr<const Addon> a = addonFor(profile);
-    return jobs.submit(JobPriority::High, "stremio stream", [out, a, episode, id](const CancelToken &token) {
+    return jobs.submit(JobPriority::High, "stremio stream", [out, a, episode, id, audioLanguage, subtitleLanguage](const CancelToken &token) {
         if (!a) {
             out->message = i18n::tr("stremio.not_connected");
             return;
@@ -349,9 +350,23 @@ CancelToken StremioService::resolve(const Profile &profile, bool episode, const 
             out->message = i18n::tr("stremio.no_stream");
             return;
         }
+        // Rank the add-on's advertised variants for this PS4 instead of blindly opening its first (often 4K) link.
+        // The parser treats these fields as claims, never as verified decoder capabilities; no address is logged.
+        std::vector<quality::Advertised> advertised;
+        advertised.reserve(s.playable.size());
+        for (const auto &stream: s.playable) {
+            advertised.push_back(quality::parse(stream.name, stream.description, stream.filename));
+        }
+        const std::vector<size_t> order = quality::rankAuto(advertised, audioLanguage, subtitleLanguage);
+        const size_t selected = order.empty() ? 0 : order.front();
+        const auto &stream = s.playable[selected];
+        const quality::Advertised &facts = advertised[selected];
+        LOG_I("stremio", "ranked %zu stream variants; selected advertised %dp %s (%s)", s.playable.size(),
+              facts.height, facts.videoCodec.empty() ? "codec unknown" : facts.videoCodec.c_str(),
+              facts.hdr ? "HDR advertised" : "SDR / unknown");
         out->ok = true;
-        out->url = s.playable[0].url;
-        out->userAgent = s.playable[0].userAgent;
+        out->url = stream.url;
+        out->userAgent = stream.userAgent;
     }, [out, callback]() {
         callback(*out);
     });
