@@ -957,6 +957,27 @@ namespace {
             subLang.describe = [] { return tr("settings.subtitle_language.desc"); };
             items.push_back(subLang);
 
+            SettingItem subtitlePreset;
+            subtitlePreset.kind = Kind::Choice;
+            subtitlePreset.caption = tr("subtitle.preset");
+            for (int i = 0; i < substyle::PRESETS; ++i) {
+                subtitlePreset.options.push_back(tr(substyle::presetKey(i)));
+            }
+            subtitlePreset.options.push_back(tr("subtitle.preset.custom"));
+            subtitlePreset.choice = [&s] {
+                const int preset = substyle::presetOf(s.subtitleStyle);
+                return preset < 0 ? substyle::PRESETS : preset;
+            };
+            subtitlePreset.setChoice = [this, &s](int i) {
+                if (i < 0 || i >= substyle::PRESETS) return;
+                s.subtitleStyle = substyle::preset(i);
+                s.subtitleSize = std::min(2, std::max(0, s.subtitleStyle[substyle::Size] - 1));
+                s.subtitlePosition = s.subtitleStyle[substyle::Position] == 0 ? 0 : 1;
+                s.subtitleShadow = s.subtitleStyle[substyle::Shadow] != 0;
+                save();
+            };
+            items.push_back(subtitlePreset);
+
             // V7 1.0.0 subtitle editor: font, size, colours, opacity, background, outline, shadow and position.
             for (int f = 0; f < substyle::FIELDS; ++f) {
                 const substyle::Field field = (substyle::Field) f;
