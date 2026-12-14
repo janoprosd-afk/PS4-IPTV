@@ -254,17 +254,13 @@ void Playback::open(const std::string &url, const std::string &format, const Ope
     // movies/episodes the chooser picks the tracks once the file is loaded (mpv then switches at runtime).
     mpv_set_option_string(h, "sid", "no");
     mpv_set_option_string(h, "aid", "auto");
-    // Local files may have matching sidecar subtitles (for example movie.srt or movie.en.srt).
-    // Keep them off initially; the existing track chooser applies language preferences and lets the user enable one.
-    // Do not scan a remote stream directory.
-    const char *subAuto = localFile.empty() ? "no" : "fuzzy";
-    int subAutoResult = mpv_set_property_string(h, "sub-auto", subAuto);
-    if (subAutoResult < 0) {
-        LOG_W("player", "sidecar subtitle discovery setting was not accepted: %s", mpv_error_string(subAutoResult));
-    }
-
     st = PlaybackState::Opening;
     std::string loadOptions = "pause=yes,speed=1";   // pPlay: start paused, resume on MPV_EVENT_FILE_LOADED
+    // mpv's sub-auto is a per-file option. Pass it with loadfile instead of changing an option after initialize:
+    // local media may load matching sidecars such as movie.srt / movie.en.srt; remote streams are not scanned.
+    if (!localFile.empty()) {
+        loadOptions += ",sub-auto=fuzzy";
+    }
     if (options.start > 0) {
         // exact saved position, no offset (see OpenOptions::start)
         loadOptions += diag::format(",start=%.3f", options.start);
