@@ -6,13 +6,14 @@
 
 TEST(diagnostics_export_masks_urls_hosts_and_addresses) {
     const std::string safe = diagexport::sanitizeForExport(
-        "Opening https://user:pass@example.com/live/123?token=secret 192.168.1.42 example.net");
+        "2026-12-14T14:16:22.13Z Opening https://user:pass@example.com/live/123?token=secret 192.168.1.42 example.net");
     CHECK(safe.find("https://") == std::string::npos);
     CHECK(safe.find("user:pass") == std::string::npos);
     CHECK(safe.find("secret") == std::string::npos);
     CHECK(safe.find("example.com") == std::string::npos);
     CHECK(safe.find("192.168.1.42") == std::string::npos);
     CHECK(safe.find("example.net") == std::string::npos);
+    CHECK(safe.find("2026-12-14T14:16:22.13Z") != std::string::npos);
     CHECK(safe.find("[URL]") != std::string::npos);
     CHECK(safe.find("[address]") != std::string::npos);
     CHECK(safe.find("[host]") != std::string::npos);
