@@ -149,7 +149,7 @@ namespace streamfacts {
         }
         // NG21: HDR10 / HLG up to 1080p plays since NG20 (colours converted on the graphics processor; software HEVC
         // 10-bit: 56 pictures/s on the console), at film and TV rates up to 30 a second
-        const bool hdr = v.range == "PQ" || v.range == "HLG";
+        const bool hdr = v.range == "pq" || v.range == "hlg";
         if (hdr && v.fps > 30.5) {
             return 0;
         }
