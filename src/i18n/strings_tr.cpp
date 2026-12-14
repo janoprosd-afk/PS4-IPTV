@@ -1258,6 +1258,7 @@ namespace i18n {
             {"diagnostics.exported", "Tanılama bilgileri kaydedildi: {0}"},
             {"diagnostics.export_failed", "Tanılama dosyası yazılamadı."},
             {"stremio.choose_stream", "Video kaynağını seç"},
+            {"stremio.recommended_ps4", "★ PS4 için önerilen"},
             {"stremio.recommendations", "PS4 için en iyisi: {0} · 4K alternatifi: {1}"},
             {"stremio.no_4k", "duyurulmuş 4K seçeneği yok"},
     };
