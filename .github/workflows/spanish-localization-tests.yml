@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - feature/es-latam
+      - feature/v7-1.0-port-review
   pull_request:
     branches:
       - feature/es-latam
+      - feature/v7-1.0-port-review
   workflow_dispatch:
 
 permissions:
