@@ -1257,6 +1257,8 @@ namespace i18n {
             {"diagnostics.export.desc", "Son uygulama günlüklerini diagnostics-export.txt dosyasına yazar. URL'ler, sunucu adları, IP adresleri ve kayıtlı kimlik bilgileri maskelenir. Dosyayı FTP ile uygulama verilerinden alabilirsiniz."},
             {"diagnostics.exported", "Tanılama bilgileri kaydedildi: {0}"},
             {"diagnostics.export_failed", "Tanılama dosyası yazılamadı."},
+            {"stremio.recommendations", "PS4 için en iyisi: {0} · 4K alternatifi: {1}"},
+            {"stremio.no_4k", "duyurulmuş 4K seçeneği yok"},
     };
 
     extern const size_t STRINGS_TR_COUNT = sizeof(STRINGS_TR) / sizeof(STRINGS_TR[0]);
