@@ -231,6 +231,7 @@ void Playback::open(const std::string &url, const std::string &format, const Ope
     }
     resetForOpen(format);
     chooser = options.chooseTracks;
+    audioFx = options.audioFx;
     redact::addUrl(url);
     localFile = url.find("://") == std::string::npos ? url : std::string();
 
@@ -401,6 +402,26 @@ void Playback::markSelected(tracks::Kind kind, int id) {
     }
 }
 
+void Playback::applyAudioFxForSelectedTrack() {
+    if (!available()) {
+        return;
+    }
+    const tracks::Track *audio = tracks::selected(trackItems, tracks::Kind::Audio);
+    const int channels = audio != nullptr && audio->channels > 0 ? audio->channels : si.channels;
+    const audiofx::Plan plan = audiofx::plan(channels, audioFx);
+    const char *filter = plan.af.empty() ? "" : plan.af.c_str();
+    const int res = mpv_set_property_string(mpv->getHandle(), "af", filter);
+    if (res < 0) {
+        LOG_W("player", "audio processing chain rejected for %d channel(s): %d (%s)", channels, res,
+              mpv_error_string(res));
+        return;
+    }
+    if (plan.active()) {
+        LOG_I("player", "audio processing active: source channels %d, dialogue %s, night %s", channels,
+              audioFx.dialogue ? "on" : "off", audioFx.night ? "on" : "off");
+    }
+}
+
 void Playback::selectAudio(int id) {
     if (!available() || id <= 0) {
         return;
@@ -409,6 +430,7 @@ void Playback::selectAudio(int id) {
     LOG_I("player", "audio track %d: %d (%s)", id, res, mpv_error_string(res));
     if (res >= 0) {
         markSelected(tracks::Kind::Audio, id);
+        applyAudioFxForSelectedTrack();
     }
 }
 
@@ -491,6 +513,7 @@ void Playback::update(double t) {
                         }
                         selectSubtitle(pick.second);
                     }
+                    applyAudioFxForSelectedTrack();
                     mpv->resume();  // pPlay Player::onLoadEvent()
                     st = PlaybackState::Buffering;
                     LOG_I("player", "file loaded after %.2fs", now - openedAt);
