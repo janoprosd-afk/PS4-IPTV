@@ -126,7 +126,7 @@ namespace streamfacts {
                 double fps = strtod(a["FRAME-RATE"].c_str(), nullptr);
                 v.fps = fps > 0 && fps < 1000 ? fps : 0;
                 v.codecs = lower(a["CODECS"]);
-                v.range = a["VIDEO-RANGE"];
+                v.range = lower(a["VIDEO-RANGE"]);
                 if (v.bandwidth > 0) {
                     out.variants.push_back(std::move(v));
                 }
