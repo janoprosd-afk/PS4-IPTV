@@ -43,6 +43,7 @@ public:
 
     // the first stream of a movie / an episode (video id) the player can open
     CancelToken resolve(const iptv::Profile &profile, bool episode, const std::string &id,
+                        const std::string &audioLanguage, const std::string &subtitleLanguage,
                         sources::LinkCallback callback);
 
 private:
