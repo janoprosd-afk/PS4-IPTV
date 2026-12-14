@@ -367,6 +367,21 @@ CancelToken StremioService::resolve(const Profile &profile, bool episode, const 
         if (best4K < advertised.size()) {
             out->fourKRecommendation = quality::summary(advertised[best4K]);
         }
+
+        // Keep the ranked playable alternatives so the UI can offer a manual choice. URLs remain
+        // in memory only: the picker displays summaries, and neither addresses nor headers are logged.
+        out->streamOptions.reserve(order.size());
+        for (size_t idx : order) {
+            if (idx >= s.playable.size() || idx >= advertised.size()) {
+                continue;
+            }
+            const auto &candidate = s.playable[idx];
+            std::string label = quality::summary(advertised[idx]);
+            if (label.empty()) {
+                label = "Stream " + std::to_string(out->streamOptions.size() + 1);
+            }
+            out->streamOptions.push_back({candidate.url, candidate.userAgent, std::move(label)});
+        }
         LOG_I("stremio", "ranked %zu stream variants; selected advertised %dp %s (%s); 4K alternative %s",
               s.playable.size(), facts.height, facts.videoCodec.empty() ? "codec unknown" : facts.videoCodec.c_str(),
               facts.hdr ? "HDR advertised" : "SDR / unknown",
