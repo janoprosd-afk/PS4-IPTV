@@ -80,6 +80,9 @@ namespace stremio {
         std::string url;
         std::string userAgent;   // behaviorHints.proxyHeaders.request["User-Agent"]
         std::string label;       // name / title, for the log (counts only) and the error text
+        std::string name;        // advertised title, used only to rank candidates for this console
+        std::string description; // advertised codec / resolution / audio facts; may be wrong
+        std::string filename;    // behaviorHints.filename, if supplied
     };
 
     struct Streams {
