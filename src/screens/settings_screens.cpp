@@ -17,6 +17,7 @@
 #include "../ui/option_input.h"
 #include "build_info.h"
 #include "../downloads/download_model.h"
+#include "../app/diagnostics_export.h"
 #include "../platform/log.h"
 #include "../platform/startup_state.h"
 #include "../platform/system_info.h"
@@ -1438,6 +1439,24 @@ namespace {
             downloads.run = [this] { app.push(screens::makeDownloadDiagnostics(app)); };
             downloads.describe = [] { return tr("diagnostics.downloads.desc"); };
             items.push_back(downloads);
+
+            SettingItem exportDiagnostics;
+            exportDiagnostics.caption = tr("diagnostics.export");
+            exportDiagnostics.info = [] { return tr("settings.run"); };
+            exportDiagnostics.run = [this] {
+                std::string error;
+                const std::string path = std::string(APP_DATA_DIR) + "diagnostics-export.txt";
+                if (diagexport::writeSafeExport(path, &error)) {
+                    app.toast(tr("diagnostics.exported", {path}), ToastKind::Success);
+                } else {
+                    LOG_W("diagnostics", "safe export failed: %s", error.c_str());
+                    app.toast(tr("diagnostics.export_failed"), ToastKind::Error);
+                }
+                list->reload();
+                refreshPanel();
+            };
+            exportDiagnostics.describe = [] { return tr("diagnostics.export.desc"); };
+            items.push_back(exportDiagnostics);
 
             SettingItem textTest;
             textTest.caption = tr("diagnostics.text_test");
