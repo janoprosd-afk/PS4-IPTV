@@ -31,3 +31,18 @@ TEST(stream_facts_rejects_unsafe_request_headers) {
     CHECK(!streamfacts::headerAllowed("Cookie", "session=abc\r\nInjected: yes"));
     CHECK(!streamfacts::headerAllowed("bad name", "value"));
 }
+
+TEST(stream_facts_normalizes_hls_video_range_case) {
+    const std::string body =
+        "\\xEF\\xBB\\xBF#EXTM3U\\n"
+        "#EXT-X-STREAM-INF:BANDWIDTH=4200000,RESOLUTION=1920x1080,FRAME-RATE=25,CODECS=\\"hvc1.2.4.L120.B0\\",VIDEO-RANGE=hlg\\n"
+        "1080-hlg.m3u8\\n"
+        "#EXT-X-STREAM-INF:BANDWIDTH=6200000,RESOLUTION=1920x1080,FRAME-RATE=50,CODECS=\\"hvc1.2.4.L120.B0\\",VIDEO-RANGE=pq\\n"
+        "1080-pq50.m3u8\\n";
+    streamfacts::HlsMaster master;
+    CHECK(streamfacts::parseHls(body, master));
+    CHECK_EQ(master.variants.size(), (size_t) 2);
+    CHECK_EQ(master.variants[0].range, std::string("hlg"));
+    CHECK_EQ(streamfacts::variantFit(master.variants[0]), 1);
+    CHECK_EQ(streamfacts::variantFit(master.variants[1]), 0);
+}
