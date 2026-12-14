@@ -4,42 +4,33 @@ Base: `feature/es-latam` at `bbdbd3bd64eb0efd28bc6b2c6c6d3603f904bc4b`.
 Reference: public `realityofai32-stack/PS4-IPTV-STREMIO` branch `main`.
 Working branch: `feature/v7-1.0-port-review`.
 
-## Findings from source-tree comparison
+## Ported and built in the review branch
 
-The reference contains these subsystems that are not present as matching modules in the ES-LATAM tree:
+- `stream_quality.*` and `stream_facts.*`: parse advertised stream metadata, rank variants for PS4 suitability, and classify HLS HDR metadata (including case-normalized PQ/HLG values).
+- Stremio stream resolution now ranks candidate links using saved audio/subtitle language preferences and PS4 suitability. After playback resolves, the user receives a translated notice for the recommended PS4 option and the best advertised 4K alternative; if none is advertised, the notice says so. This is a recommendation/toast, **not** a full manual multi-source picker.
+- `audio_fx.*`: audio filter planning and VOD playback integration for stereo downmix protection and optional dialogue/night processing. Needs console verification on the packaged FFmpeg build.
+- `subtitle_style.*`: persisted subtitle styling/presets and migration from legacy size/position/shadow settings. Advanced external subtitle loading and layered bitmap/text subtitle rendering are not ported.
+- Safe local diagnostic text export in Settings > Diagnostics. It masks URLs, hostnames, IP addresses and registered credentials; output path is `/data/PS4IPTV/diagnostics-export.txt`. This is not the upstream ZIP export.
+- App version set to `0.5.4`; the Windows CMake linker-flag watcher recursion and HLS HDR test-fixture escaping were corrected.
 
-- Hardware decode: `src/player/hwdec/` (broker, FFmpeg bridge, core, validated backend/session, platform ABI).
-- HDR/colour processing: `src/player/colour/` (CPU/GPU implementations, shader/kernel tables and bridge).
-- Stream suitability: `src/iptv/stream_quality.*`, `stream_facts.*`, `src/app/stream_choice.*`. The quality/facts modules are now ported; Stremio's initial candidate is ranked for PS4 fit. The full source chooser and a separately selectable best-4K option are still pending.
-- Audio processing: `src/player/audio_fx.*`. The filter-plan module, settings and VOD playback hook are now ported; host tests are being added/run. Live-TV preference toggles and console validation remain pending.
-- Subtitle subsystem: `subtitle_style.*` and a settings editor with presets are now ported, including migration of the old size/position/shadow settings. Advanced subtitle text/render/layers, external subtitle loading and preview UI remain pending.
-- Safe diagnostic export: `src/app/diagnostics_export.*`.
+## Build / validation record
 
-The ES-LATAM branch already has pPlay/mpv playback, track selection, subtitle font support, stability/image presets, stream preflight checks and a PS4 PKG workflow. It does **not** have direct module equivalents for the subsystems listed above. Therefore these cannot be safely enabled by adding menu options alone.
+- PKG build workflow run: https://github.com/janoprosd-afk/PS4-IPTV/actions/runs/49318451695 — completed successfully on commit `75f573e2fbcdbd28e9ff54b6bdb391ee3f1fa832`.
+- Spanish localization host test run: https://github.com/janoprosd-afk/PS4-IPTV/actions/runs/49318480491 — completed successfully on commit `ebc2cfae4991c736af8a158caae7a440daab791d`.
+- The generated package is a review build. It has **not** been tested on a physical PS4 Pro; a successful CI build is not proof that all playback filters work on-console.
 
-## Port order and acceptance gates
+## Remaining upstream features and safe port order
 
-1. **Stream suitability** — scoring/classification and HLS facts are present; Stremio candidates now rank by PS4 fit. Still needed: expose a stream list and an explicit best-4K alternative in the UI, plus connect HLS variant facts to the existing selector.
-2. **Subtitle styling** — the 10-field style editor and presets are connected to VOD playback and persisted with migration. Remaining text/layer rendering features are separate work.
-3. **Audio processing** — surround downmix limiter plus optional dialogue enhancement/night mode are connected to VOD track selection. The decoder's reported channel count is also handled when track metadata lacks it. Verify filters on the PS4 FFmpeg build and test on console.
-4. **Safe diagnostics export** — a safe local text export is now available in Settings > Diagnostics. It masks URLs, hostnames, IP addresses and registered credentials; it writes `/data/PS4IPTV/diagnostics-export.txt` for retrieval over FTP. This is not yet the upstream ZIP export.
-5. **HDR10/HLG-to-SDR and GPU scaling** — port only with the matching shader/compiler and GPU dependencies; default off on unvalidated PS4 Pro paths.
-6. **Hardware H.264 decoding** — last, because the reference uses a sizeable PS4-specific broker/backend/ABI and validated paths. Require fallback to software decode and runtime validation on console.
+1. **Manual stream chooser / HLS variant selector.** The quality-ranking core exists, but there is not yet a dedicated list that lets the user select among all source variants or explicitly force the best-4K candidate. Integrate this without logging URLs or changing the existing pPlay/mpv backend.
+2. **Advanced subtitles.** The reference's external subtitle and layered text/image modules depend on additional track, filesystem and mpv-patch changes. Do not copy isolated files until the full dependency/build path is mapped.
+3. **HDR10/HLG to SDR and GPU scaling.** The reference relies on its matching colour modules, shaders/kernel tables, bridge and GPU dependencies. Do not expose active toggles until those components are ported and validated; default off on unvalidated PS4 Pro paths.
+4. **Hardware H.264 decoding.** The reference uses a PS4-specific broker, FFmpeg bridge, backend/session and platform ABI. Port last, retaining a reliable software-decoding fallback and runtime validation.
+5. **Live-TV audio options and on-console filter verification.** VOD integration exists, but live playback and the PS4 FFmpeg runtime still need validation.
 
-## Safety constraints
+## Compatibility and preservation constraints
 
-- Keep `feature/es-latam` unchanged; this is a separate integration branch.
-- Do not copy the reference's whole `CMakeLists.txt` or replace the pPlay backend wholesale.
-- Do not claim PS4 Pro compatibility until a PKG has built and playback has been tested on the target console.
-- Preserve GMN Scale and the existing Spanish image/aspect/timer controls.
-- Build artifact must have a new, distinct PKG filename and be validated before sharing.
-
-## Status
-
-Implementation started on this branch:
-- Ported: `stream_quality.*`, `stream_facts.*`, `audio_fx.*`, `subtitle_style.*`.
-- Integrated: Stremio stream auto-ranking for PS4 suitability; full subtitle style settings/presets and legacy migration; audio downmix limiter and optional dialogue/night processing for VOD.
-- Added host tests for stream quality, HLS facts, subtitle style and audio filter plans; GitHub Actions host validation is running.
-- Not yet ported/integrated: full source chooser with explicit best-4K option, HDR/HLG tone mapping, GPU 4K scaling and hardware H.264 decoding.
-- Host validation initially reported a missing-translation-table failure for the newly added keys; Turkish translations have now been added and the latest validation run is pending.
-- No PS4 PKG has been built or tested on a PS4 Pro yet.
+- Keep `feature/es-latam` unchanged; all work remains on `feature/v7-1.0-port-review`.
+- Do not replace the pPlay backend wholesale or copy the upstream `CMakeLists.txt`.
+- Preserve Spanish UI, GMN Scale, current image/aspect/crop/timer controls and the existing HLS quality selector.
+- Upstream notes indicate the base PS4 path is the tested target; PS4 Pro is not confirmed. 4K can reduce frame rate, HDR output is SDR, audio is stereo, AV1 is unsupported, and HTTPS needs TLS 1.2 plus hostname validation.
+- Every package intended for console testing must have a unique filename and must be treated as experimental until tested on the target hardware.
