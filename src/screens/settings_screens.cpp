@@ -964,6 +964,7 @@ namespace {
             subSize.choice = [&s] { return std::min(std::max(s.subtitleSize, 0), 2); };
             subSize.setChoice = [this, &s](int i) {
                 s.subtitleSize = i;
+                s.subtitleStyle[substyle::Size] = std::min(std::max(i + 1, 0), substyle::count(substyle::Size) - 1);
                 save();
             };
             subSize.describe = [] { return tr("settings.subtitle_size.desc"); };
@@ -976,6 +977,7 @@ namespace {
             subPos.choice = [&s] { return s.subtitlePosition == 1 ? 1 : 0; };
             subPos.setChoice = [this, &s](int i) {
                 s.subtitlePosition = i;
+                s.subtitleStyle[substyle::Position] = i == 1 ? 2 : 0;
                 save();
             };
             subPos.describe = [] { return tr("settings.subtitle_position.desc"); };
@@ -987,6 +989,7 @@ namespace {
             subShadow.toggle = [&s] { return s.subtitleShadow; };
             subShadow.setToggle = [this, &s](bool on) {
                 s.subtitleShadow = on;
+                s.subtitleStyle[substyle::Shadow] = on ? 1 : 0;
                 save();
             };
             subShadow.describe = [] { return tr("settings.subtitle_shadow.desc"); };
