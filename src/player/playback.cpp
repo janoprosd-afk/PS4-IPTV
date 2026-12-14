@@ -257,7 +257,11 @@ void Playback::open(const std::string &url, const std::string &format, const Ope
     // Local files may have matching sidecar subtitles (for example movie.srt or movie.en.srt).
     // Keep them off initially; the existing track chooser applies language preferences and lets the user enable one.
     // Do not scan a remote stream directory.
-    mpv_set_option_string(h, "sub-auto", localFile.empty() ? "no" : "fuzzy");
+    const char *subAuto = localFile.empty() ? "no" : "fuzzy";
+    int subAutoResult = mpv_set_property_string(h, "sub-auto", subAuto);
+    if (subAutoResult < 0) {
+        LOG_W("player", "sidecar subtitle discovery setting was not accepted: %s", mpv_error_string(subAutoResult));
+    }
 
     st = PlaybackState::Opening;
     std::string loadOptions = "pause=yes,speed=1";   // pPlay: start paused, resume on MPV_EVENT_FILE_LOADED
