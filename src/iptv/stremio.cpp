@@ -3,6 +3,7 @@
 #include <map>
 
 #include "stremio.h"
+#include "stream_quality.h"
 #include "../core/json.h"
 #include "../core/url.h"
 #include "../i18n/i18n.h"
@@ -301,7 +302,10 @@ namespace stremio {
             }
             Stream st;
             st.url = u;
-            st.label = s["name"].asString(s["title"].asString());
+            st.name = s["name"].asString(s["title"].asString());
+            st.label = st.name;
+            st.description = s["description"].asString();
+            st.filename = s["behaviorHints"]["filename"].asString(s["filename"].asString());
             bool otherHeaders = false;
             for (const auto &h: s["behaviorHints"]["proxyHeaders"]["request"].members()) {
                 if (lower(h.first) == "user-agent") {
@@ -315,6 +319,29 @@ namespace stremio {
                 continue;
             }
             out.playable.push_back(std::move(st));
+        }
+        // Prefer the stream that best fits this console, not simply the first one the add-on returned.
+        // The advertised metadata is untrusted and is only used for ordering; the player still validates playback.
+        if (out.playable.size() > 1) {
+            std::vector<quality::Advertised> advertised;
+            advertised.reserve(out.playable.size());
+            for (const Stream &st: out.playable) {
+                advertised.push_back(quality::parse(st.name, st.description, st.filename));
+            }
+            quality::RankOptions options;
+            const std::vector<size_t> order = quality::rank(advertised, options);
+            if (!order.empty() && order.front() < out.playable.size()) {
+                std::vector<Stream> ranked;
+                ranked.reserve(out.playable.size());
+                for (size_t i: order) {
+                    if (i < out.playable.size()) ranked.push_back(std::move(out.playable[i]));
+                }
+                for (size_t i = 0; i < out.playable.size(); ++i) {
+                    // Moved-from entries are only appended if the ranker omitted an index.
+                    if (!out.playable[i].url.empty()) ranked.push_back(std::move(out.playable[i]));
+                }
+                out.playable = std::move(ranked);
+            }
         }
         return true;
     }
