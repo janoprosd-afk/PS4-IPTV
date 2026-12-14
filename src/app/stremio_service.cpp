@@ -370,8 +370,12 @@ CancelToken StremioService::resolve(const Profile &profile, bool episode, const 
 
         // Keep the ranked playable alternatives so the UI can offer a manual choice. URLs remain
         // in memory only: the picker displays summaries, and neither addresses nor headers are logged.
-        out->streamOptions.reserve(order.size());
+        const size_t maxPickerOptions = 60; // keep the modal responsive on add-ons with huge result sets
+        out->streamOptions.reserve(std::min(order.size(), maxPickerOptions));
         for (size_t idx : order) {
+            if (out->streamOptions.size() >= maxPickerOptions) {
+                break;
+            }
             if (idx >= s.playable.size() || idx >= advertised.size()) {
                 continue;
             }
