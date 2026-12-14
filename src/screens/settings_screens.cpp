@@ -1442,10 +1442,10 @@ namespace {
 
             SettingItem exportDiagnostics;
             exportDiagnostics.caption = tr("diagnostics.export");
-            exportDiagnostics.info = [] { return tr("settings.run"); };
+            exportDiagnostics.info = [] { return tr("settings.open"); };
             exportDiagnostics.run = [this] {
                 std::string error;
-                const std::string path = std::string(APP_DATA_DIR) + "diagnostics-export.txt";
+                const std::string path = std::string(APP_DATA_DIR) + "diagnostics-export.txt"; // i18n-exempt: internal filename, not displayed as UI text
                 if (diagexport::writeSafeExport(path, &error)) {
                     app.toast(tr("diagnostics.exported", {path}), ToastKind::Success);
                 } else {
