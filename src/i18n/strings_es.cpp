@@ -1252,6 +1252,11 @@ namespace i18n {
             {"audio.dialogue_enhancement.desc", "Aclara los diálogos y reduce parte del sonido ambiental. Se aplica a la próxima película o episodio."},
             {"audio.night_mode", "Modo nocturno"},
             {"audio.night_mode.desc", "Reduce los picos fuertes y eleva los pasajes suaves para escuchar de noche con menos cambios de volumen."},
+            // Safe diagnostics export
+            {"diagnostics.export", "Exportar diagnóstico seguro"},
+            {"diagnostics.export.desc", "Guarda las líneas recientes del registro en diagnostics-export.txt. Se ocultan las URL, los nombres de host, las direcciones IP y las credenciales registradas. Puedes obtener el archivo por FTP desde los datos de la aplicación."},
+            {"diagnostics.exported", "Diagnóstico guardado en {0}"},
+            {"diagnostics.export_failed", "No se pudo guardar el archivo de diagnóstico."},
     };
 
     extern const size_t STRINGS_ES_COUNT = sizeof(STRINGS_ES) / sizeof(STRINGS_ES[0]);
