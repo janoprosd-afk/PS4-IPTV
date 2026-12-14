@@ -111,6 +111,12 @@ std::string SettingsStore::serialize() const {
                                                                                         : settings.subtitleSize]));
     root.set("subtitlePosition", json::Value::makeString(SUB_POSITIONS[settings.subtitlePosition == 1 ? 1 : 0]));
     root.set("subtitleShadow", json::Value::makeBool(settings.subtitleShadow));
+    json::Value subtitleStyle = json::Value::makeArray();
+    const substyle::Style safeSubtitleStyle = substyle::clamp(settings.subtitleStyle);
+    for (int f = 0; f < substyle::FIELDS; f++) {
+        subtitleStyle.push(json::Value::makeInt(safeSubtitleStyle[(substyle::Field) f]));
+    }
+    root.set("subtitleStyle", std::move(subtitleStyle));
     root.set("resumeVod", json::Value::makeBool(settings.resumeVod));
     root.set("autoPlayNext", json::Value::makeBool(settings.autoPlayNextEpisode));
     root.set("autoPlayNextEpisode", json::Value::makeBool(settings.autoPlayNextEpisode));   // older builds
@@ -190,6 +196,19 @@ bool SettingsStore::deserialize(const std::string &text, std::string *error) {
     s.subtitleSize = indexOf(root["subtitleSize"].asString(), SUB_SIZES, 3, 1);
     s.subtitlePosition = indexOf(root["subtitlePosition"].asString(), SUB_POSITIONS, 2, 0);
     s.subtitleShadow = root["subtitleShadow"].asBool(false);
+    s.subtitleStyle = substyle::defaults();
+    if (root["subtitleStyle"].isArray()) {
+        const auto &savedStyle = root["subtitleStyle"].items();
+        for (size_t f = 0; f < savedStyle.size() && f < (size_t) substyle::FIELDS; f++) {
+            s.subtitleStyle[(substyle::Field) f] = (int) savedStyle[f].asInt(s.subtitleStyle[(substyle::Field) f]);
+        }
+        s.subtitleStyle = substyle::clamp(s.subtitleStyle);
+    } else {
+        // Migrate the old three controls without changing the appearance users already selected.
+        s.subtitleStyle[substyle::Size] = std::min(std::max(s.subtitleSize + 1, 0), substyle::count(substyle::Size) - 1);
+        s.subtitleStyle[substyle::Position] = s.subtitlePosition == 1 ? 2 : 0;
+        s.subtitleStyle[substyle::Shadow] = s.subtitleShadow ? 1 : 0;
+    }
     s.autoPlayNextEpisode = root["autoPlayNext"].asBool(true);
     s.nextCardSeconds = clampNextCardSeconds((int) root["nextEpisodeCardSeconds"].asInt(45));
     s.showTechnicalInfo = root["showTechnicalInfo"].asBool(s.showTechnicalInfo);
