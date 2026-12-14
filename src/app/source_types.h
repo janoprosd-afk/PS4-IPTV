@@ -66,6 +66,13 @@ namespace sources {
         std::string message;
     };
 
+    // A playable Stremio variant. Keep the direct address in memory only; never show or log it.
+    struct StreamOption {
+        std::string url;
+        std::string userAgent;
+        std::string label;         // advertised metadata only, never the URL
+    };
+
     // a playable address resolved at play time (Stalker: create_link)
     struct LinkOutcome {
         bool ok = false;
@@ -75,6 +82,8 @@ namespace sources {
         // Optional Stremio stream advice. Summaries contain advertised metadata only, never the URL.
         std::string recommendedStream;
         std::string fourKRecommendation;
+        // Ranked Stremio variants; first is the best automatic PS4 recommendation.
+        std::vector<StreamOption> streamOptions;
     };
 
     using LinkCallback = std::function<void(const LinkOutcome &)>;
