@@ -11,6 +11,7 @@
 #include <functional>
 
 #include "mpv_log_filter.h"
+#include "audio_fx.h"
 #include "render_timing.h"
 #include "stability.h"
 #include "tracks.h"
@@ -89,6 +90,7 @@ public:
         // to the keyframe before the target, frames before it decoded and dropped), so playback starts at
         // the requested timestamp, not at the previous keyframe.
         double start = 0;
+        audiofx::Options audioFx;
         // Movies / episodes: called once the file is loaded (before playback starts) with mpv's tracks;
         // returns the audio track id (-1 = mpv's choice) and the subtitle track id (0 = none) to use.
         // Without a chooser (Live TV) subtitles stay off, exactly as pPlay does.
@@ -223,6 +225,7 @@ private:
     std::string firstNetworkError;
     std::vector<tracks::Track> trackItems;
     std::function<std::pair<int, int>(const std::vector<tracks::Track> &)> chooser;
+    audiofx::Options audioFx;
     bool subtitleRenderFailed = false;
     std::string defaultUserAgent;   // mpv's value at init (restored after a playlist's own User-Agent)
     bool userAgentChanged = false;
@@ -244,6 +247,7 @@ private:
     } session;
 
     void readTracks();
+    void applyAudioFxForSelectedTrack();
 
     void markSelected(tracks::Kind kind, int id);
 };
