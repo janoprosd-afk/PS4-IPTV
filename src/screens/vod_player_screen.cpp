@@ -481,6 +481,9 @@ namespace {
         Playback::OpenOptions openOptions(double start) {
             Playback::OpenOptions o;
             o.start = start;
+            const Settings &s = app.settings().get();
+            o.audioFx.dialogue = s.audioDialogueEnhancement;
+            o.audioFx.night = s.audioNightMode;
             o.chooseTracks = [this](const std::vector<tracks::Track> &list) { return chooseTracks(list); };
             return o;
         }
