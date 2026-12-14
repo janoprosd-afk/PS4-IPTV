@@ -14,6 +14,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: v7-port-host-tests-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   host-tests:
     runs-on: windows-latest
