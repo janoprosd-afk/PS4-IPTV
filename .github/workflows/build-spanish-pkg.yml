@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/es-latam
+      - feature/v7-1.0-port-review
     paths:
       - 'src/**'
       - 'cmake/**'
@@ -14,6 +15,10 @@ on:
 
 permissions:
   contents: write
+
+concurrency:
+  group: v7-port-ps4-build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-pkg:
@@ -44,6 +49,7 @@ jobs:
         run: ./scripts/build-ps4iptv.ps1 -BuildType Release -Clean
 
       - name: Validate and rename package
+        if: github.ref == 'refs/heads/feature/es-latam'
         shell: pwsh
         run: |
           $sourcePkg = 'build/ps4iptv-release/IV0001-IPTV00002_00-IPTV000020002000.pkg'
@@ -59,6 +65,7 @@ jobs:
           Write-Host "Installable PKG named: $targetPkg ($($pkg.Length) bytes)"
 
       - name: Publish direct PKG download (no ZIP)
+        if: github.ref == 'refs/heads/feature/es-latam'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v0.5.2-filtros-${{ github.run_number }}
@@ -70,3 +77,28 @@ jobs:
           prerelease: true
           files: build/ps4iptv-release/V7_Player_ES-LATAM_Filtros_PS4.pkg
           fail_on_unmatched_files: true
+
+      - name: Validate and rename port-review package
+        if: github.ref == 'refs/heads/feature/v7-1.0-port-review'
+        shell: pwsh
+        run: |
+          $sourcePkg = 'build/ps4iptv-release/IV0001-IPTV00002_00-IPTV000020002000.pkg'
+          $targetPkg = "build/ps4iptv-release/V7_Player_ES-LATAM_V7_1.0_PortReview_$env:GITHUB_RUN_NUMBER.pkg"
+          if (-not (Test-Path $sourcePkg)) {
+            throw 'The expected V7 Player PKG was not produced.'
+          }
+          $pkg = Get-Item $sourcePkg
+          if ($pkg.Length -lt 1000000) {
+            throw 'The expected V7 Player PKG is unexpectedly small.'
+          }
+          Copy-Item $sourcePkg $targetPkg -Force
+          Write-Host "Installable PKG named: $targetPkg ($($pkg.Length) bytes)"
+
+      - name: Upload installable PKG for port review
+        if: github.ref == 'refs/heads/feature/v7-1.0-port-review'
+        uses: actions/upload-artifact@v4
+        with:
+          name: V7_Player_ES-LATAM_V7_1.0_PortReview_${{ github.run_number }}
+          path: build/ps4iptv-release/V7_Player_ES-LATAM_V7_1.0_PortReview_${{ github.run_number }}.pkg
+          if-no-files-found: error
+          retention-days: 14
