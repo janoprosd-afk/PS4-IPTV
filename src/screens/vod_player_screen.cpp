@@ -494,7 +494,9 @@ namespace {
             pb.prepare(container);
             int at = index;
             std::string id = item().id;
+            const Settings &settings = app.settings().get();
             linkToken = app.sources().addons().resolve(app.session().profile, isEpisode(), id,
+                                                       settings.audioLanguage, settings.subtitleLanguage,
                                                        [this, at, id, start, container](const sources::LinkOutcome &r) {
                 if (index != at || item().id != id) {
                     return;   // another item started meanwhile
