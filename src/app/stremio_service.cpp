@@ -327,6 +327,7 @@ CancelToken StremioService::loadSeriesInfo(const Profile &profile, const std::st
 }
 
 CancelToken StremioService::resolve(const Profile &profile, bool episode, const std::string &id,
+                                    const std::string &audioLanguage, const std::string &subtitleLanguage,
                                     sources::LinkCallback callback) {
     auto out = std::make_shared<sources::LinkOutcome>();
     std::shared_ptr<const Addon> a = addonFor(profile);
@@ -361,9 +362,15 @@ CancelToken StremioService::resolve(const Profile &profile, bool episode, const 
         const size_t selected = order.empty() ? 0 : order.front();
         const auto &stream = s.playable[selected];
         const quality::Advertised &facts = advertised[selected];
-        LOG_I("stremio", "ranked %zu stream variants; selected advertised %dp %s (%s)", s.playable.size(),
-              facts.height, facts.videoCodec.empty() ? "codec unknown" : facts.videoCodec.c_str(),
-              facts.hdr ? "HDR advertised" : "SDR / unknown");
+        out->recommendedStream = quality::summary(facts);
+        const size_t best4K = quality::chooseBest4K(advertised, audioLanguage, subtitleLanguage);
+        if (best4K < advertised.size()) {
+            out->fourKRecommendation = quality::summary(advertised[best4K]);
+        }
+        LOG_I("stremio", "ranked %zu stream variants; selected advertised %dp %s (%s); 4K alternative %s",
+              s.playable.size(), facts.height, facts.videoCodec.empty() ? "codec unknown" : facts.videoCodec.c_str(),
+              facts.hdr ? "HDR advertised" : "SDR / unknown",
+              out->fourKRecommendation.empty() ? "not advertised" : "available");
         out->ok = true;
         out->url = stream.url;
         out->userAgent = stream.userAgent;

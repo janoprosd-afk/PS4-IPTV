@@ -688,6 +688,20 @@ namespace quality {
         return order.empty() ? 0 : order[0];
     }
 
+    size_t chooseBest4K(const std::vector<Advertised> &list, const std::string &preferredLanguage,
+                        const std::string &subtitleLanguage) {
+        std::vector<Advertised> candidates;
+        std::vector<size_t> originalIndices;
+        for (size_t i = 0; i < list.size(); ++i) {
+            if (list[i].height >= 2160) {
+                candidates.push_back(list[i]);
+                originalIndices.push_back(i);
+            }
+        }
+        const std::vector<size_t> order = rankAuto(candidates, preferredLanguage, subtitleLanguage);
+        return order.empty() ? list.size() : originalIndices[order.front()];
+    }
+
     int bitDepthOf(const std::string &pixelFormat) {
         std::string f = lowerAscii(pixelFormat);
         if (f.find("p010") != std::string::npos || f.find("p210") != std::string::npos) {

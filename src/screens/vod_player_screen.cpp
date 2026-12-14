@@ -509,6 +509,11 @@ namespace {
                 }
                 p.setUserAgent(r.userAgent);
                 p.open(r.url, container, openOptions(start));
+                if (!r.recommendedStream.empty()) {
+                    const std::string fourK = r.fourKRecommendation.empty()
+                                                  ? tr("stremio.no_4k") : r.fourKRecommendation;
+                    app.toast(tr("stremio.recommendations", {r.recommendedStream, fourK}));
+                }
                 refresh(app.now());
             });
         }

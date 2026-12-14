@@ -75,6 +75,11 @@ namespace quality {
     // add-on's own order. Returns an index into `list` (0 when it is empty).
     size_t chooseAuto(const std::vector<Advertised> &list, const std::string &preferredLanguage);
 
+    // Best advertised 4K alternative, ranked within 2160p+ streams using the same language/codec scoring.
+    // Returns list.size() when the add-on supplied no advertised 4K option.
+    size_t chooseBest4K(const std::vector<Advertised> &list, const std::string &preferredLanguage,
+                        const std::string &subtitleLanguage = "");
+
     // Every stream in the order chooseAuto prefers them (the first is chooseAuto's choice); the next ones are the
     // automatic fallbacks when a stream cannot be opened. subtitleLanguage ("" = none): a stream that carries
     // subtitles in it (advertised, or `attached[i]`: the languages of the subtitle files listed with stream i) ranks

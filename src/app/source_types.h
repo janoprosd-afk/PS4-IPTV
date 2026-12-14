@@ -72,6 +72,9 @@ namespace sources {
         std::string url;
         std::string userAgent;     // for the stream request ("" = the player default)
         std::string message;       // user-facing error
+        // Optional Stremio stream advice. Summaries contain advertised metadata only, never the URL.
+        std::string recommendedStream;
+        std::string fourKRecommendation;
     };
 
     using LinkCallback = std::function<void(const LinkOutcome &)>;

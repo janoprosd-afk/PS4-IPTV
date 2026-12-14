@@ -1257,6 +1257,8 @@ namespace i18n {
             {"diagnostics.export.desc", "Guarda las líneas recientes del registro en diagnostics-export.txt. Se ocultan las URL, los nombres de host, las direcciones IP y las credenciales registradas. Puedes obtener el archivo por FTP desde los datos de la aplicación."},
             {"diagnostics.exported", "Diagnóstico guardado en {0}"},
             {"diagnostics.export_failed", "No se pudo guardar el archivo de diagnóstico."},
+            {"stremio.recommendations", "Mejor para PS4: {0} · Alternativa 4K: {1}"},
+            {"stremio.no_4k", "sin variante 4K anunciada"},
     };
 
     extern const size_t STRINGS_ES_COUNT = sizeof(STRINGS_ES) / sizeof(STRINGS_ES[0]);

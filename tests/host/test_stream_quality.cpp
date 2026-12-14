@@ -63,6 +63,7 @@ TEST(quality_automatic_choice) {
             quality::parse("1080p", "Film.2024.HDCAM.x264", ""),                           // 4
             quality::parse("1080p HDR", "Film.1080p.HDR.10bit.x265 Turkish", "")};          // 5
     CHECK_EQ(quality::chooseAuto(list, ""), (size_t) 1);       // what the console plays best
+    CHECK_EQ(quality::chooseBest4K(list, ""), (size_t) 0);      // best 4K alternative, kept separate from PS4 choice
     CHECK_EQ(quality::chooseAuto(list, "tur"), (size_t) 2);    // the Turkish dub wins over H.264 vs HEVC...
     list.erase(list.begin() + 2);
     // NG21: ...and over a 1080p HDR10 one as well: 10-bit HEVC and its colours are proven on the console since NG20
@@ -70,6 +71,7 @@ TEST(quality_automatic_choice) {
     CHECK_EQ(quality::chooseAuto(list, "tr"), (size_t) 4);
     CHECK_EQ(quality::chooseAuto(list, ""), (size_t) 1);       // without a language: H.264 (hardware) still first
     CHECK_EQ(quality::chooseAuto({}, "tur"), (size_t) 0);
+    CHECK_EQ(quality::chooseBest4K(list, ""), list.size());    // no advertised 4K alternative after removing it
     // equal streams: the add-on's order
     std::vector<Advertised> same = {quality::parse("720p", "", ""), quality::parse("720p", "", "")};
     CHECK_EQ(quality::chooseAuto(same, ""), (size_t) 0);
