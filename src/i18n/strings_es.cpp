@@ -1247,6 +1247,11 @@ namespace i18n {
             {"subtitle.preset.large", "Texto grande"},
             {"subtitle.preset.cinema", "Cine"},
             {"subtitle.preset.custom", "Personalizado"},
+            // V7 audio processing options
+            {"audio.dialogue_enhancement", "Realce de diálogos"},
+            {"audio.dialogue_enhancement.desc", "Aclara los diálogos y reduce parte del sonido ambiental. Se aplica a la próxima película o episodio."},
+            {"audio.night_mode", "Modo nocturno"},
+            {"audio.night_mode.desc", "Reduce los picos fuertes y eleva los pasajes suaves para escuchar de noche con menos cambios de volumen."},
     };
 
     extern const size_t STRINGS_ES_COUNT = sizeof(STRINGS_ES) / sizeof(STRINGS_ES[0]);
