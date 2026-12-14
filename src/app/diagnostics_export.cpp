@@ -48,14 +48,21 @@ namespace diagexport {
         bool hostToken(const std::string &token) {
             if (token.empty() || token.find('/') != std::string::npos || token.find('\\') != std::string::npos ||
                 token.find('.') == std::string::npos) return false;
-            bool alpha = false;
-            bool digit = false;
-            for (unsigned char c: token) {
-                if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) alpha = true;
-                if (c >= '0' && c <= '9') digit = true;
-                if (!std::isalnum(c) && c != '.' && c != '-' && c != '_' && c != ':') return false;
+            const size_t colon = token.find(':');
+            const std::string host = token.substr(0, colon);
+            const size_t dot = host.rfind('.');
+            if (dot == std::string::npos) return false;
+            const std::string suffix = host.substr(dot + 1);
+            if (suffix.size() < 2 || suffix.size() > 24) return false;
+            for (unsigned char c: suffix) {
+                if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'))) return false;
             }
-            return alpha && (token.find(':') == std::string::npos || digit);
+            bool alpha = false;
+            for (unsigned char c: host) {
+                if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) alpha = true;
+                if (!std::isalnum(c) && c != '.' && c != '-' && c != '_') return false;
+            }
+            return alpha;
         }
 
         bool tokenEnd(char c) {
