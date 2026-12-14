@@ -111,6 +111,8 @@ std::string SettingsStore::serialize() const {
                                                                                         : settings.subtitleSize]));
     root.set("subtitlePosition", json::Value::makeString(SUB_POSITIONS[settings.subtitlePosition == 1 ? 1 : 0]));
     root.set("subtitleShadow", json::Value::makeBool(settings.subtitleShadow));
+    root.set("audioDialogueEnhancement", json::Value::makeBool(settings.audioDialogueEnhancement));
+    root.set("audioNightMode", json::Value::makeBool(settings.audioNightMode));
     json::Value subtitleStyle = json::Value::makeArray();
     const substyle::Style safeSubtitleStyle = substyle::clamp(settings.subtitleStyle);
     for (int f = 0; f < substyle::FIELDS; f++) {
@@ -196,6 +198,8 @@ bool SettingsStore::deserialize(const std::string &text, std::string *error) {
     s.subtitleSize = indexOf(root["subtitleSize"].asString(), SUB_SIZES, 3, 1);
     s.subtitlePosition = indexOf(root["subtitlePosition"].asString(), SUB_POSITIONS, 2, 0);
     s.subtitleShadow = root["subtitleShadow"].asBool(false);
+    s.audioDialogueEnhancement = root["audioDialogueEnhancement"].asBool(false);
+    s.audioNightMode = root["audioNightMode"].asBool(false);
     s.subtitleStyle = substyle::defaults();
     if (root["subtitleStyle"].isArray()) {
         const auto &savedStyle = root["subtitleStyle"].items();
