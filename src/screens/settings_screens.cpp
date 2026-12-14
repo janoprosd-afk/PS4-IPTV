@@ -957,43 +957,30 @@ namespace {
             subLang.describe = [] { return tr("settings.subtitle_language.desc"); };
             items.push_back(subLang);
 
-            SettingItem subSize;
-            subSize.kind = Kind::Choice;
-            subSize.caption = tr("subtitle.size");
-            subSize.options = {tr("subtitle.size.small"), tr("subtitle.size.medium"), tr("subtitle.size.large")};
-            subSize.choice = [&s] { return std::min(std::max(s.subtitleSize, 0), 2); };
-            subSize.setChoice = [this, &s](int i) {
-                s.subtitleSize = i;
-                s.subtitleStyle[substyle::Size] = std::min(std::max(i + 1, 0), substyle::count(substyle::Size) - 1);
-                save();
-            };
-            subSize.describe = [] { return tr("settings.subtitle_size.desc"); };
-            items.push_back(subSize);
-
-            SettingItem subPos;
-            subPos.kind = Kind::Choice;
-            subPos.caption = tr("subtitle.position");
-            subPos.options = {tr("subtitle.position.bottom"), tr("subtitle.position.raised")};
-            subPos.choice = [&s] { return s.subtitlePosition == 1 ? 1 : 0; };
-            subPos.setChoice = [this, &s](int i) {
-                s.subtitlePosition = i;
-                s.subtitleStyle[substyle::Position] = i == 1 ? 2 : 0;
-                save();
-            };
-            subPos.describe = [] { return tr("settings.subtitle_position.desc"); };
-            items.push_back(subPos);
-
-            SettingItem subShadow;
-            subShadow.kind = Kind::Toggle;
-            subShadow.caption = tr("subtitle.shadow");
-            subShadow.toggle = [&s] { return s.subtitleShadow; };
-            subShadow.setToggle = [this, &s](bool on) {
-                s.subtitleShadow = on;
-                s.subtitleStyle[substyle::Shadow] = on ? 1 : 0;
-                save();
-            };
-            subShadow.describe = [] { return tr("settings.subtitle_shadow.desc"); };
-            items.push_back(subShadow);
+            // V7 1.0.0 subtitle editor: font, size, colours, opacity, background, outline, shadow and position.
+            for (int f = 0; f < substyle::FIELDS; ++f) {
+                const substyle::Field field = (substyle::Field) f;
+                SettingItem style;
+                style.kind = Kind::Choice;
+                style.caption = tr(substyle::fieldKey(field));
+                for (int value = 0; value < substyle::count(field); ++value) {
+                    style.options.push_back(tr(substyle::optionKey(field, value)));
+                }
+                style.choice = [&s, field] { return substyle::clamp(s.subtitleStyle)[field]; };
+                style.setChoice = [this, &s, field](int value) {
+                    s.subtitleStyle[field] = value;
+                    s.subtitleStyle = substyle::clamp(s.subtitleStyle);
+                    if (field == substyle::Size) {
+                        s.subtitleSize = std::min(2, std::max(0, s.subtitleStyle[substyle::Size] - 1));
+                    } else if (field == substyle::Position) {
+                        s.subtitlePosition = s.subtitleStyle[substyle::Position] == 0 ? 0 : 1;
+                    } else if (field == substyle::Shadow) {
+                        s.subtitleShadow = s.subtitleStyle[substyle::Shadow] != 0;
+                    }
+                    save();
+                };
+                items.push_back(style);
+            }
         }
 
         // ------------------------------------------------------------------ Video (defaults; the Options panel changes only the current playback)
