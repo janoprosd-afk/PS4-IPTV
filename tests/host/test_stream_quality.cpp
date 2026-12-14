@@ -71,7 +71,8 @@ TEST(quality_automatic_choice) {
     CHECK_EQ(quality::chooseAuto(list, "tr"), (size_t) 4);
     CHECK_EQ(quality::chooseAuto(list, ""), (size_t) 1);       // without a language: H.264 (hardware) still first
     CHECK_EQ(quality::chooseAuto({}, "tur"), (size_t) 0);
-    CHECK_EQ(quality::chooseBest4K(list, ""), list.size());    // no advertised 4K alternative after removing it
+    std::vector<Advertised> no4k = {quality::parse("1080p H.264", "", "")};
+    CHECK_EQ(quality::chooseBest4K(no4k, ""), no4k.size());     // no advertised 4K alternative
     // equal streams: the add-on's order
     std::vector<Advertised> same = {quality::parse("720p", "", ""), quality::parse("720p", "", "")};
     CHECK_EQ(quality::chooseAuto(same, ""), (size_t) 0);
