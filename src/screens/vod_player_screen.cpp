@@ -507,14 +507,48 @@ namespace {
                     refresh(app.now());
                     return;
                 }
-                p.setUserAgent(r.userAgent);
-                p.open(r.url, container, openOptions(start));
-                if (!r.recommendedStream.empty()) {
-                    const std::string fourK = r.fourKRecommendation.empty()
-                                                  ? tr("stremio.no_4k") : r.fourKRecommendation;
-                    app.toast(tr("stremio.recommendations", {r.recommendedStream, fourK}));
+                // Stremio may return several direct playable variants. Let the user keep the
+                // automatic PS4 recommendation or choose another advertised source explicitly.
+                auto playSelected = [this, at, id, start, container,
+                                     recommended = r.recommendedStream, fourKText = r.fourKRecommendation]
+                                    (const sources::StreamOption &selected) {
+                    if (index != at || item().id != id) {
+                        return;
+                    }
+                    Playback &p = app.playback();
+                    p.setUserAgent(selected.userAgent);
+                    p.open(selected.url, container, openOptions(start));
+                    if (!recommended.empty()) {
+                        const std::string fourK = fourKText.empty() ? tr("stremio.no_4k") : fourKText;
+                        app.toast(tr("stremio.recommendations", {recommended, fourK}));
+                    }
+                    refresh(app.now());
+                };
+                if (r.streamOptions.size() > 1) {
+                    std::vector<std::string> labels;
+                    labels.reserve(r.streamOptions.size());
+                    for (size_t i = 0; i < r.streamOptions.size(); ++i) {
+                        const auto &option = r.streamOptions[i];
+                        labels.push_back((i == 0 ? "★ PS4 · " : "") + option.label);
+                    }
+                    auto options = r.streamOptions;
+                    app.push(screens::makeChoicePicker(app, tr("stremio.choose_stream"), labels, 0,
+                        [playSelected, options = std::move(options)](int chosen) {
+                            if (chosen < 0 || (size_t) chosen >= options.size()) {
+                                return; // Circle: close the picker without starting a different source
+                            }
+                            playSelected(options[(size_t) chosen]);
+                        }));
+                    return;
                 }
-                refresh(app.now());
+                if (!r.streamOptions.empty()) {
+                    playSelected(r.streamOptions.front());
+                } else {
+                    // Compatibility path for non-Stremio add-ons and older outcomes.
+                    p.setUserAgent(r.userAgent);
+                    p.open(r.url, container, openOptions(start));
+                    refresh(app.now());
+                }
             });
         }
 
