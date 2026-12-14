@@ -5,6 +5,7 @@ on:
     branches:
       - feature/es-latam
       - feature/v7-1.0-port-review
+      - feature/v7-1.0-port-review
     paths:
       - 'src/**'
       - 'cmake/**'
@@ -68,12 +69,13 @@ jobs:
         if: github.ref == 'refs/heads/feature/es-latam'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.5.2-filtros-${{ github.run_number }}
-          name: V7 Player ES-LATAM — Filtros PS4 (prueba ${{ github.run_number }})
+          tag_name: v0.5.3-v7-1.0-port-review-${{ github.run_number }}
+          name: V7 Player ES-LATAM — Integración V7 1.0.0 (prueba ${{ github.run_number }})
           body: |
-            Compilación de prueba para PS4.
+            Compilación experimental de la rama feature/v7-1.0-port-review.
             Archivo instalable directo: V7_Player_ES-LATAM_Filtros_PS4.pkg
-            Prueba en consola necesaria para confirmar el arreglo de los filtros de imagen.
+            Incluye la primera integración de módulos V7 1.0.0; requiere validación en PS4 Pro.
+            No se declara compatibilidad de hardware decode, HDR ni escalado GPU hasta probarlo en consola.
           prerelease: true
           files: build/ps4iptv-release/V7_Player_ES-LATAM_Filtros_PS4.pkg
           fail_on_unmatched_files: true
