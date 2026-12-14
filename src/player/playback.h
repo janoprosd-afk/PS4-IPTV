@@ -226,6 +226,9 @@ private:
     std::vector<tracks::Track> trackItems;
     std::function<std::pair<int, int>(const std::vector<tracks::Track> &)> chooser;
     audiofx::Options audioFx;
+    int audioFxChannels = -1;
+    bool audioFxAppliedDialogue = false;
+    bool audioFxAppliedNight = false;
     bool subtitleRenderFailed = false;
     std::string defaultUserAgent;   // mpv's value at init (restored after a playlist's own User-Agent)
     bool userAgentChanged = false;
