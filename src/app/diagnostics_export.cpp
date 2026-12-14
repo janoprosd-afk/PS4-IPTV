@@ -1,0 +1,106 @@
+#include "diagnostics_export.h"
+
+#include <cctype>
+#include <vector>
+
+#include "../platform/fs.h"
+#include "../platform/log.h"
+#include "../platform/redact.h"
+
+namespace diagexport {
+
+    namespace {
+        bool startsNoCase(const std::string &s, size_t at, const char *prefix) {
+            for (size_t i = 0; prefix[i]; ++i) {
+                if (at + i >= s.size()) return false;
+                const unsigned char a = (unsigned char) s[at + i];
+                const unsigned char b = (unsigned char) prefix[i];
+                if (std::tolower(a) != std::tolower(b)) return false;
+            }
+            return true;
+        }
+
+        bool urlAt(const std::string &s, size_t at) {
+            static const char *const schemes[] = {
+                "http://", "https://", "rtsp://", "rtmp://", "rtp://", "udp://", "tcp://", "ftp://", "mms://"
+            };
+            for (const char *scheme: schemes) if (startsNoCase(s, at, scheme)) return true;
+            return false;
+        }
+
+        bool urlEnd(char c) {
+            return c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '"' || c == '\'' ||
+                   c == '<' || c == '>' || c == ')' || c == ']' || c == '}';
+        }
+
+        bool addressToken(const std::string &token) {
+            int dots = 0;
+            bool digit = false;
+            for (unsigned char c: token) {
+                if (c == '.') { ++dots; continue; }
+                if (c == ':' && digit) continue; // optional port after an IPv4 address
+                if (c >= '0' && c <= '9') { digit = true; continue; }
+                return false;
+            }
+            return digit && dots == 3;
+        }
+
+        bool hostToken(const std::string &token) {
+            if (token.empty() || token.find('/') != std::string::npos || token.find('\\') != std::string::npos ||
+                token.find('.') == std::string::npos) return false;
+            bool alpha = false;
+            bool digit = false;
+            for (unsigned char c: token) {
+                if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) alpha = true;
+                if (c >= '0' && c <= '9') digit = true;
+                if (!std::isalnum(c) && c != '.' && c != '-' && c != '_' && c != ':') return false;
+            }
+            return alpha && (token.find(':') == std::string::npos || digit);
+        }
+
+        bool tokenEnd(char c) {
+            return c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '"' || c == '\'' ||
+                   c == ',' || c == ';' || c == '(' || c == ')' || c == '[' || c == ']' ||
+                   c == '{' || c == '}' || c == '<' || c == '>';
+        }
+    }
+
+    std::string sanitizeForExport(const std::string &input) {
+        const std::string text = redact::apply(input);
+        std::string out;
+        out.reserve(text.size());
+        size_t i = 0;
+        while (i < text.size()) {
+            if (urlAt(text, i)) {
+                out += "[URL]";
+                i += 1;
+                while (i < text.size() && !urlEnd(text[i])) ++i;
+                continue;
+            }
+            if (tokenEnd(text[i])) {
+                out += text[i++];
+                continue;
+            }
+            size_t end = i;
+            while (end < text.size() && !tokenEnd(text[end])) ++end;
+            const std::string token = text.substr(i, end - i);
+            if (addressToken(token)) out += "[address]";
+            else if (hostToken(token)) out += "[host]";
+            else out += token;
+            i = end;
+        }
+        return out;
+    }
+
+    bool writeSafeExport(const std::string &path, std::string *error) {
+        const std::vector<std::string> lines = diag::recent(1200);
+        std::string output = "V7 Player safe diagnostics export\n";
+        output += "URLs, hostnames and IP addresses are masked. Credentials are redacted.\n\n";
+        for (const std::string &line: lines) {
+            output += sanitizeForExport(line);
+            output += '\n';
+        }
+        if (!fs::writeFileAtomic(path, output, error)) return false;
+        return true;
+    }
+}
