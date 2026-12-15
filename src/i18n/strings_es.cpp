@@ -1259,6 +1259,7 @@ namespace i18n {
             {"diagnostics.export_failed", "No se pudo guardar el archivo de diagnóstico."},
             {"stremio.choose_stream", "Elegir fuente de vídeo"},
             {"stremio.recommended_ps4", "★ Recomendado para PS4"},
+            {"stremio.alternative_4k", "Alternativa 4K"},
             {"stremio.recommendations", "Mejor para PS4: {0} · Alternativa 4K: {1}"},
             {"stremio.no_4k", "sin variante 4K anunciada"},
     };
