@@ -371,20 +371,29 @@ CancelToken StremioService::resolve(const Profile &profile, bool episode, const 
         // Keep the ranked playable alternatives so the UI can offer a manual choice. URLs remain
         // in memory only: the picker displays summaries, and neither addresses nor headers are logged.
         const size_t maxPickerOptions = 60; // keep the modal responsive on add-ons with huge result sets
-        out->streamOptions.reserve(std::min(order.size(), maxPickerOptions));
+        std::vector<size_t> pickerOrder;
+        pickerOrder.reserve(std::min(order.size(), maxPickerOptions) + 1);
         for (size_t idx : order) {
-            if (out->streamOptions.size() >= maxPickerOptions) {
+            if (pickerOrder.size() >= maxPickerOptions) {
                 break;
             }
-            if (idx >= s.playable.size() || idx >= advertised.size()) {
-                continue;
+            if (idx < s.playable.size() && idx < advertised.size()) {
+                pickerOrder.push_back(idx);
             }
+        }
+        // Do not hide the best advertised 4K candidate merely because it ranked below the picker cap.
+        if (best4K < advertised.size()
+            && std::find(pickerOrder.begin(), pickerOrder.end(), best4K) == pickerOrder.end()) {
+            pickerOrder.push_back(best4K);
+        }
+        out->streamOptions.reserve(pickerOrder.size());
+        for (size_t idx : pickerOrder) {
             const auto &candidate = s.playable[idx];
             std::string label = quality::summary(advertised[idx]);
             if (label.empty()) {
                 label = "Stream " + std::to_string(out->streamOptions.size() + 1);
             }
-            out->streamOptions.push_back({candidate.url, candidate.userAgent, std::move(label)});
+            out->streamOptions.push_back({candidate.url, candidate.userAgent, std::move(label), idx == best4K});
         }
         LOG_I("stremio", "ranked %zu stream variants; selected advertised %dp %s (%s); 4K alternative %s",
               s.playable.size(), facts.height, facts.videoCodec.empty() ? "codec unknown" : facts.videoCodec.c_str(),
