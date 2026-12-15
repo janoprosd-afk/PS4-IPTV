@@ -32,7 +32,7 @@ ARCHIVE_SHA256="51e919f7d205062c0fd4fae6243a84850391115104ccf1efc451733bc0ac7298
 SRC_ROOT="$TC/src/ffmpeg-tls"
 PREFIX="$TC/ffmpeg-5.0-tls"
 STAMP="$PREFIX/.build-ok"
-RECIPE_ID="pacbrew-ffmpeg-5.0-5+tls-mbedtls-1+subtitles-ng19-1"
+RECIPE_ID="pacbrew-ffmpeg-5.0-5+tls-mbedtls-1+subtitles-ng19-1+hls-fmp4-seek-1"
 
 if [[ "${1:-}" != "--force" && -f "$STAMP" && "$(cat "$STAMP")" == "$RECIPE_ID" ]]; then
     echo "FFmpeg TLS build up to date: $PREFIX"
@@ -60,6 +60,8 @@ cd "$SRC_ROOT/ffmpeg-5.0"
 
 # V7 1.0.0: repair DVB 256-colour lines, SubViewer cue positions and Blu-ray SUP seek packets.
 bash "$REPO/scripts/ffmpeg-patches/subtitles-ng19.sh"
+# V7 1.0.0: restore fMP4 HLS init sections and fragment/sample indexes after seek/resume.
+bash "$REPO/scripts/ffmpeg-patches/hls-fmp4-seek.sh"
 
 # pkg-config: equivalent of PacBrew's openorbis-pkg-config wrapper (same mapping as cmake/ps4-linux.cmake)
 # pkgconf is bundled as a Windows executable by setup-toolchain.ps1 and as a native
