@@ -71,6 +71,7 @@ namespace sources {
         std::string url;
         std::string userAgent;
         std::string label;         // advertised metadata only, never the URL
+        bool fourKAlternative = false; // best advertised 2160p+ candidate, kept distinct from the PS4 recommendation
     };
 
     // a playable address resolved at play time (Stalker: create_link)
