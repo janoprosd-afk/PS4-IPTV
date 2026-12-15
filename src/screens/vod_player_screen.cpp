@@ -529,7 +529,9 @@ namespace {
                     labels.reserve(r.streamOptions.size());
                     for (size_t i = 0; i < r.streamOptions.size(); ++i) {
                         const auto &option = r.streamOptions[i];
-                        labels.push_back((i == 0 ? tr("stremio.recommended_ps4") + " · " : "") + option.label);
+                        const std::string marker = i == 0 ? tr("stremio.recommended_ps4") + " · "
+                                                   : option.fourKAlternative ? tr("stremio.alternative_4k") + " · " : "";
+                        labels.push_back(marker + option.label);
                     }
                     auto options = r.streamOptions;
                     app.push(screens::makeChoicePicker(app, tr("stremio.choose_stream"), labels, 0,
